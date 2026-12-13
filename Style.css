@@ -5,75 +5,95 @@
     box-sizing: border-box;
 }
 
-body {
+html, body {
     width: 100%;
-    height: 100vh;
+    height: 100%;
+    min-height: 100%;
     overflow: hidden;
-    background: radial-gradient(
-        circle at center,
-        #24091f 0%,
-        #100713 50%,
-        #030207 100%
-    );
-    color: white;
+    background: #08030c;
     font-family: Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    height: 100vh;
+    height: 100dvh;
+    color: white;
+    overscroll-behavior: none;
 }
 
 main {
     position: relative;
     width: 100%;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     z-index: 2;
 }
 
 h1 {
     position: absolute;
-    top: 35px;
-    font-size: clamp(24px, 5vw, 42px);
-    color: #ff9bd5;
-    text-shadow: 0 0 15px #ff1493;
-    letter-spacing: 3px;
+    top: max(22px, env(safe-area-inset-top));
+    width: 95%;
     text-align: center;
+    color: #ffacd9;
+    font-size: clamp(20px, 5vw, 38px);
+    text-shadow: 0 0 15px #ff1493;
+    letter-spacing: 2px;
+    z-index: 3;
 }
 
 #heart-container {
+    position: absolute;
+    inset: 75px 0 85px;
     width: 100%;
-    height: 75vh;
-    position: relative;
+    overflow: hidden;
+    touch-action: none;
+}
+
+#heart-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
 }
 
 .subtitle {
     position: absolute;
-    bottom: 65px;
-    color: #ffc4e5;
-    font-size: 14px;
-    letter-spacing: 2px;
+    bottom: max(55px, calc(env(safe-area-inset-bottom) + 45px));
+    width: 95%;
     text-align: center;
+    color: #ffc4e5;
+    font-size: clamp(11px, 3vw, 15px);
+    letter-spacing: 1px;
+    z-index: 3;
 }
 
 .controls {
     position: absolute;
-    bottom: 20px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 4;
 }
 
 button {
-    background: transparent;
-    color: #ff9bd5;
+    background: rgba(255, 20, 147, 0.12);
+    color: #ffacd9;
     border: 1px solid #ff69b4;
-    padding: 10px 25px;
-    border-radius: 25px;
+    padding: 11px 25px;
+    border-radius: 30px;
+    font-size: 14px;
     cursor: pointer;
-    transition: 0.3s;
+    -webkit-tap-highlight-color: transparent;
 }
 
-button:hover {
+button:active {
     background: #ff1493;
     color: white;
-    box-shadow: 0 0 20px #ff1493;
 }
 
 #stars {
@@ -98,6 +118,12 @@ button:hover {
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    padding: 20px;
     z-index: 10;
-    font-size: 18px;
+}
+
+#loading.error {
+    color: #ffb6dc;
+    line-height: 1.7;
 }
