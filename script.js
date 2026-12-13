@@ -77,7 +77,7 @@ async function startProject() {
 
         const mobile = container.clientWidth < 700;
 
-        camera.position.set(0, 0, mobile ? 27 : 22);
+        camera.position.set(0, 0, mobile ? 17 : 19);
 
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
@@ -136,7 +136,7 @@ async function startProject() {
         }
 
         const outerHeart = createHeartPolygon(1);
-        const innerHeart = createHeartPolygon(0.72);
+        const innerHeart = createHeartPolygon(0.60);
 
         // CHECK IF POINT IS INSIDE HEART
         function insidePolygon(x, y, polygon) {
@@ -204,8 +204,8 @@ async function startProject() {
         }
 
         // TEXT GEOMETRY
-        const textWidth = 1.85;
-        const textHeight = 0.38;
+        const textWidth = 2.40;
+        const textHeight = 0.48;
 
         const textGeometry = new THREE.PlaneGeometry(
             textWidth,
@@ -235,8 +235,8 @@ async function startProject() {
         // FILL HEART WITH WORDS
         let wordIndex = 0;
 
-        const xStep = 1.95;
-        const yStep = 0.48;
+        const xStep = 2.45;
+        const yStep = 0.52;
 
         for (let y = -5.3; y <= 5.3; y += yStep) {
 
