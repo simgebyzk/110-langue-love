@@ -8,63 +8,61 @@ async function startProject() {
             "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
         );
 
-        // 110 LANGUAGES OF LOVE
+        // LOVE WORDS
         const loveWords = [
             "I LOVE YOU", "SENİ SEVİYORUM", "JE T'AIME",
             "TE AMO", "ICH LIEBE DICH", "TI AMO",
             "EU TE AMO", "Я ТЕБЯ ЛЮБЛЮ", "愛してる",
-            "사랑해", "我爱你", "我愛你",
-            "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
-            "আমি তোমাকে ভালোবাসি", "நான் உன்னை காதலிக்கிறேன்",
-            "ฉันรักคุณ", "ผมรักคุณ", "Mahal kita",
-            "Aku cinta kamu", "Saya cinta kamu", "Te iubesc",
-            "Kocham cię", "Miluji tě", "Ľúbim ťa",
-            "Szeretlek", "Ljubim te", "Volim te",
-            "Я кохаю тебе", "Я цябе кахаю", "Обичам те",
+            "사랑해", "我爱你", "我愛你", "أحبك",
+            "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
+            "আমি তোমাকে ভালোবাসি", "ฉันรักคุณ",
+            "Mahal kita", "Aku cinta kamu", "Saya cinta kamu",
+            "Te iubesc", "Kocham cię", "Miluji tě",
+            "Ľúbim ťa", "Szeretlek", "Ljubim te",
+            "Volim te", "Я кохаю тебе", "Обичам те",
             "Σ' αγαπώ", "Ik hou van jou", "Jeg elsker dig",
-            "Jeg elsker deg", "Jag älskar dig", "Rakastan sinua",
-            "Ég elska þig", "Ek is lief vir jou",
-            "Ma armastan sind", "Es tevi mīlu",
-            "Aš tave myliu", "Maite zaitut", "T'estimo",
-            "Aroha ahau ki a koe", "Ou te alofa ia te oe",
-            "Mo nifẹ rẹ", "Ngiyakuthanda", "Ke a go rata",
-            "Ndagukunda", "Nakupenda", "Ninakupenda",
-            "Waan ku jeclahay", "እወድሃለሁ",
-            "Mwen renmen ou", "Mi amas vin",
-            "Amo-te", "Mən səni sevirəm",
+            "Jeg elsker deg", "Jag älskar dig",
+            "Rakastan sinua", "Ég elska þig",
+            "Ek is lief vir jou", "Ma armastan sind",
+            "Es tevi mīlu", "Aš tave myliu",
+            "Maite zaitut", "T'estimo", "Aroha ahau ki a koe",
+            "Ou te alofa ia te oe", "Mo nifẹ rẹ",
+            "Ngiyakuthanda", "Ke a go rata", "Ndagukunda",
+            "Nakupenda", "Waan ku jeclahay", "Mwen renmen ou",
+            "Mi amas vin", "Amo-te", "Mən səni sevirəm",
             "Мен сені сүйемін", "Ես քեզ սիրում եմ",
             "მიყვარხარ", "Tôi yêu bạn", "Anh yêu em",
-            "Em yêu anh", "ฉันรักเธอ", "Kuv hlub koj",
+            "Em yêu anh", "Kuv hlub koj",
             "Main tumse pyar karta hoon",
             "Main tumse pyar karti hoon",
             "Nenu ninnu premistunnanu",
             "Naan unnai kaadhalikkiren",
             "Enikku ninne ishtamanu",
             "Ma timilai maya garchu",
-            "Tora dust daram", "Man tu-ra doost daram",
-            "Mujhe tumse pyar hai",
+            "Tora dust daram", "Mujhe tumse pyar hai",
             "Gihigugma tika", "Palangga ta ka",
             "Ay-ayaten ka", "Te quiero",
             "Te quiero mucho", "Eu amo-te",
             "Volim te puno", "Te dua",
             "Ana behibak", "Ana behibek",
             "Ami tomake bhalobashi",
-            "Naan unnai nesikkiren",
-            "Mahal na mahal kita",
-            "S'agapó", "Ti amo tanto",
+            "Mahal na mahal kita", "Ti amo tanto",
             "Je t'adore", "Ich hab dich lieb",
-            "Ik hou van jou", "Kocham cię bardzo",
-            "Miluji tě moc", "Ljubim te puno",
-            "Te iubesc mult", "Aš tave myliu",
-            "Inħobbok", "Inħobbok ħafna",
-            "Mi amas vin", "Te dua shumë",
-            "T'estimo molt", "Ya tebya lyublyu",
-            "Seni çok seviyorum", "I love you forever",
-            "You are my love", "Forever yours",
-            "My heart is yours", "Only you",
-            "Endless love", "My one and only",
-            "Love you always", "You are special",
-            "You mean everything to me", "My forever"
+            "Kocham cię bardzo", "Miluji tě moc",
+            "Te iubesc mult", "Inħobbok",
+            "Te quiero siempre", "Mi corazón es tuyo",
+            "Forever yours", "Only you",
+            "My heart is yours", "Endless love",
+            "Love you always", "You are my love",
+            "You are special", "My forever",
+            "I love you forever", "You mean everything",
+            "Seni çok seviyorum", "Seni seviyorum aşkım",
+            "Je t'aime beaucoup", "Ti voglio bene",
+            "Te amo mucho", "Ich liebe dich sehr",
+            "愛してます", "사랑해요",
+            "我愛你", "我爱你",
+            "Nakupenda sana", "Ngiyakuthanda kakhulu",
+            "Miluji tě", "Ljubim te"
         ];
 
         // SCENE
@@ -77,11 +75,9 @@ async function startProject() {
             1000
         );
 
-        const getCameraDistance = () => {
-            return container.clientWidth < 700 ? 34 : 25;
-        };
+        const mobile = container.clientWidth < 700;
 
-        camera.position.set(0, 0, getCameraDistance());
+        camera.position.set(0, 0, mobile ? 27 : 22);
 
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
@@ -99,7 +95,6 @@ async function startProject() {
         );
 
         renderer.setClearColor(0x000000, 0);
-        renderer.domElement.style.display = "block";
         renderer.domElement.style.touchAction = "none";
 
         container.appendChild(renderer.domElement);
@@ -118,14 +113,58 @@ async function startProject() {
                 2 * Math.cos(3 * t) -
                 Math.cos(4 * t);
 
-            return new THREE.Vector3(
-                x * 0.42 * scale,
-                y * 0.42 * scale,
-                0
-            );
+            return {
+                x: x * 0.42 * scale,
+                y: y * 0.42 * scale
+            };
         }
 
-        // CREATE TEXTURE
+        // CREATE HEART POLYGONS
+        function createHeartPolygon(scale) {
+            const polygon = [];
+
+            for (let i = 0; i < 500; i++) {
+                const point = heartPoint(
+                    (i / 500) * Math.PI * 2,
+                    scale
+                );
+
+                polygon.push(point);
+            }
+
+            return polygon;
+        }
+
+        const outerHeart = createHeartPolygon(1);
+        const innerHeart = createHeartPolygon(0.72);
+
+        // CHECK IF POINT IS INSIDE HEART
+        function insidePolygon(x, y, polygon) {
+            let inside = false;
+
+            for (
+                let i = 0, j = polygon.length - 1;
+                i < polygon.length;
+                j = i++
+            ) {
+                const a = polygon[i];
+                const b = polygon[j];
+
+                const intersect =
+                    ((a.y > y) !== (b.y > y)) &&
+                    (x <
+                        ((b.x - a.x) * (y - a.y)) /
+                        (b.y - a.y) + a.x);
+
+                if (intersect) {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        // CREATE TEXT TEXTURE
         function createTextTexture(text) {
             const canvas = document.createElement("canvas");
 
@@ -136,21 +175,22 @@ async function startProject() {
 
             ctx.clearRect(0, 0, 512, 128);
 
-            let fontSize = 48;
+            let fontSize = 62;
 
             do {
                 ctx.font = `bold ${fontSize}px Arial`;
                 fontSize -= 2;
             } while (
-                ctx.measureText(text).width > 470 &&
-                fontSize > 16
+                ctx.measureText(text).width > 480 &&
+                fontSize > 17
             );
 
+            ctx.font = `bold ${Math.max(fontSize, 17)}px Arial`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
             ctx.shadowColor = "#ff1493";
-            ctx.shadowBlur = 22;
+            ctx.shadowBlur = 18;
 
             ctx.fillStyle = "#ffb6dc";
 
@@ -159,163 +199,127 @@ async function startProject() {
             const texture = new THREE.CanvasTexture(canvas);
 
             texture.colorSpace = THREE.SRGBColorSpace;
-            texture.needsUpdate = true;
 
             return texture;
         }
 
-        // HEART TEXT MATERIAL
-        const textGeometry = new THREE.PlaneGeometry(0.85, 0.22);
+        // TEXT GEOMETRY
+        const textWidth = 1.85;
+        const textHeight = 0.38;
 
-        // ADD TEXT AROUND HEART OUTLINE
-        loveWords.forEach((word, index) => {
-
-            const t =
-                (index / loveWords.length) *
-                Math.PI * 2;
-
-            const position = heartPoint(t, 1);
-
-            // Calculate direction of heart curve
-            const next = heartPoint(t + 0.001, 1);
-
-            const tangent = Math.atan2(
-                next.y - position.y,
-                next.x - position.x
-            );
-
-            const texture = createTextTexture(word);
-
-            const material = new THREE.MeshBasicMaterial({
-                map: texture,
-                transparent: true,
-                side: THREE.DoubleSide,
-                depthWrite: false
-            });
-
-            // FRONT TEXT
-            const frontText = new THREE.Mesh(
-                textGeometry,
-                material
-            );
-
-            frontText.position.set(
-                position.x,
-                position.y,
-                0.85
-            );
-
-            frontText.rotation.z = tangent;
-
-            heart.add(frontText);
-
-            // BACK TEXT
-            const backText = new THREE.Mesh(
-                textGeometry,
-                material.clone()
-            );
-
-            backText.position.set(
-                position.x,
-                position.y,
-                -0.85
-            );
-
-            backText.rotation.y = Math.PI;
-            backText.rotation.z = tangent;
-
-            heart.add(backText);
-        });
-
-        // 3D HEART SIDE OUTLINE
-        const points = [];
-
-        for (let i = 0; i <= 300; i++) {
-            const t = (i / 300) * Math.PI * 2;
-            points.push(heartPoint(t, 1));
-        }
-
-        const curve = new THREE.CatmullRomCurve3(
-            points,
-            true
+        const textGeometry = new THREE.PlaneGeometry(
+            textWidth,
+            textHeight
         );
 
-        const sideMaterial = new THREE.MeshBasicMaterial({
-            color: 0xff1493
-        });
+        // TEXT MATERIAL CACHE
+        const textureCache = new Map();
 
-        // Front and back outlines
-        [0.85, -0.85].forEach(z => {
+        function getMaterial(word) {
+            if (!textureCache.has(word)) {
+                const texture = createTextTexture(word);
 
-            const sidePoints = points.map(point =>
-                new THREE.Vector3(point.x, point.y, z)
-            );
+                const material = new THREE.MeshBasicMaterial({
+                    map: texture,
+                    transparent: true,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
 
-            const sideCurve = new THREE.CatmullRomCurve3(
-                sidePoints,
-                true
-            );
+                textureCache.set(word, material);
+            }
 
-            const geometry = new THREE.TubeGeometry(
-                sideCurve,
-                300,
-                0.035,
-                6,
-                true
-            );
-
-            heart.add(
-                new THREE.Mesh(geometry, sideMaterial)
-            );
-        });
-
-        // CONNECT FRONT AND BACK
-        for (let i = 0; i < 300; i += 3) {
-
-            const p = heartPoint(
-                (i / 300) * Math.PI * 2
-            );
-
-            const geometry = new THREE.BufferGeometry()
-                .setFromPoints([
-                    new THREE.Vector3(p.x, p.y, -0.85),
-                    new THREE.Vector3(p.x, p.y, 0.85)
-                ]);
-
-            heart.add(
-                new THREE.Line(
-                    geometry,
-                    new THREE.LineBasicMaterial({
-                        color: 0xff69b4,
-                        transparent: true,
-                        opacity: 0.65
-                    })
-                )
-            );
+            return textureCache.get(word);
         }
 
-        // LIGHT
-        const light = new THREE.PointLight(
+        // FILL HEART WITH WORDS
+        let wordIndex = 0;
+
+        const xStep = 1.95;
+        const yStep = 0.48;
+
+        for (let y = -5.3; y <= 5.3; y += yStep) {
+
+            for (let x = -6.4; x <= 6.4; x += xStep) {
+
+                const inOuter = insidePolygon(
+                    x,
+                    y,
+                    outerHeart
+                );
+
+                const inInner = insidePolygon(
+                    x,
+                    y,
+                    innerHeart
+                );
+
+                // ONLY THE HEART-SHAPED BAND
+                if (inOuter && !inInner) {
+
+                    const word =
+                        loveWords[wordIndex % loveWords.length];
+
+                    const material = getMaterial(word);
+
+                    // FRONT TEXT
+                    const frontText = new THREE.Mesh(
+                        textGeometry,
+                        material
+                    );
+
+                    frontText.position.set(
+                        x,
+                        y,
+                        0.7
+                    );
+
+                    heart.add(frontText);
+
+                    // BACK TEXT
+                    const backText = new THREE.Mesh(
+                        textGeometry,
+                        material
+                    );
+
+                    backText.position.set(
+                        x,
+                        y,
+                        -0.7
+                    );
+
+                    backText.rotation.y = Math.PI;
+
+                    heart.add(backText);
+
+                    wordIndex++;
+                }
+            }
+        }
+
+        // SOFT PINK GLOW
+        const glow = new THREE.PointLight(
             0xff1493,
-            4,
-            50
+            3,
+            40
         );
 
-        light.position.set(0, 0, 10);
-        scene.add(light);
+        glow.position.set(0, 0, 8);
+
+        scene.add(glow);
 
         scene.add(
-            new THREE.AmbientLight(0xffffff, 0.7)
+            new THREE.AmbientLight(0xffffff, 0.8)
         );
 
         // STARS
         const starPositions = [];
 
-        for (let i = 0; i < 600; i++) {
+        for (let i = 0; i < 500; i++) {
             starPositions.push(
-                (Math.random() - 0.5) * 60,
-                (Math.random() - 0.5) * 60,
-                (Math.random() - 0.5) * 35
+                (Math.random() - 0.5) * 55,
+                (Math.random() - 0.5) * 45,
+                (Math.random() - 0.5) * 30
             );
         }
 
@@ -331,8 +335,7 @@ async function startProject() {
 
         const starMaterial = new THREE.PointsMaterial({
             color: 0xffb6dc,
-            size: 0.08,
-            transparent: true
+            size: 0.07
         });
 
         const stars = new THREE.Points(
@@ -342,7 +345,7 @@ async function startProject() {
 
         scene.add(stars);
 
-        // ROTATION CONTROL
+        // ROTATION BUTTON
         let rotating = true;
 
         const button = document.getElementById(
@@ -360,6 +363,7 @@ async function startProject() {
 
         // TOUCH AND MOUSE CONTROL
         let dragging = false;
+
         let previousX = 0;
         let previousY = 0;
 
@@ -409,30 +413,33 @@ async function startProject() {
             stopDragging
         );
 
-        // RESPONSIVE RESIZE
-        const resizeObserver = new ResizeObserver(() => {
-
+        // RESPONSIVE SCREEN
+        function resize() {
             const width = container.clientWidth;
             const height = container.clientHeight;
 
             if (!width || !height) return;
 
             camera.aspect = width / height;
-            camera.position.z = getCameraDistance();
+
+            camera.position.z =
+                width < 700 ? 27 : 22;
 
             camera.updateProjectionMatrix();
 
             renderer.setSize(width, height);
-        });
+        }
 
-        resizeObserver.observe(container);
+        window.addEventListener("resize", resize);
+
+        if (window.ResizeObserver) {
+            const observer = new ResizeObserver(resize);
+            observer.observe(container);
+        }
 
         // ANIMATION
-        let animationId;
-
         function animate() {
-
-            animationId = requestAnimationFrame(animate);
+            requestAnimationFrame(animate);
 
             if (rotating && !dragging) {
                 heart.rotation.y += 0.003;
@@ -448,21 +455,19 @@ async function startProject() {
         // REMOVE LOADING SCREEN
         loading.style.display = "none";
 
-        // CLEANUP WHEN PAGE IS CLOSED
-        window.addEventListener("pagehide", () => {
-            cancelAnimationFrame(animationId);
-            resizeObserver.disconnect();
-            renderer.dispose();
-        });
+        console.log(
+            "Heart created! Text count:",
+            wordIndex
+        );
 
     } catch (error) {
 
-        console.error("Project error:", error);
+        console.error("3D Heart Error:", error);
 
         loading.classList.add("error");
 
         loading.textContent =
-            "The 3D heart could not load. Please check your internet connection and refresh the page.";
+            "Heart could not load. Please refresh the page and check your internet connection.";
     }
 }
 
