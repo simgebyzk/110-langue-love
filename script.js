@@ -118,191 +118,244 @@ async function startProject() {
             };
         }
 
+        const heart = new THREE.Group();
+        scene.add(heart);
+
         // =====================================
-        // HEART CANVAS
+        // TEXTURE CACHE
         // =====================================
 
-        function createHeartCanvas() {
+        const textureCache = new Map();
+
+        function getTextTexture(word) {
+            if (textureCache.has(word)) {
+                return textureCache.get(word);
+            }
+
             const canvas = document.createElement("canvas");
-
-            canvas.width = 1200;
-            canvas.height = 1100;
+            canvas.width = 512;
+            canvas.height = 128;
 
             const ctx = canvas.getContext("2d");
 
-            const centerX = 600;
-            const centerY = 550;
-            const scale = 67;
+            ctx.clearRect(0, 0, 512, 128);
+            ctx.font = "bold 48px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#ffffff";
 
-            function makePath(size) {
-                const path = new Path2D();
+            ctx.fillText(word, 256, 64, 500);
 
-                for (let i = 0; i <= 500; i++) {
-                    const t = (i / 500) * Math.PI * 2;
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
 
-                    const p = heartPoint(t, size);
+            textureCache.set(word, texture);
 
-                    const x = centerX + p.x * scale;
-                    const y = centerY - p.y * scale;
+            return texture;
+        }
 
-                    if (i === 0) {
-                        path.moveTo(x, y);
-                    } else {
-                        path.lineTo(x, y);
-                    }
+        // =====================================
+        // CREATE TEXT MESH
+        // =====================================
+
+        function addWord(
+            word,
+            x,
+            y,
+            z,
+            width,
+            height,
+            rotationY = 0
+        ) {
+            const texture = getTextTexture(word);
+
+            const geometry = new THREE.PlaneGeometry(
+                width,
+                height
+            );
+
+            const material = new THREE.MeshBasicMaterial({
+                map: texture,
+                transparent: true,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+
+            const mesh = new THREE.Mesh(
+                geometry,
+                material
+            );
+
+            mesh.position.set(x, y, z);
+            mesh.rotation.y = rotationY;
+
+            heart.add(mesh);
+
+            return mesh;
+        }
+
+        // =====================================
+        // HEART AREA
+        // NO EMPTY CENTER
+        // =====================================
+
+        const shapeCanvas = document.createElement("canvas");
+
+        shapeCanvas.width = 1200;
+        shapeCanvas.height = 1100;
+
+        const shapeCtx = shapeCanvas.getContext("2d");
+
+        function makePath(scale) {
+            const path = new Path2D();
+
+            for (let i = 0; i <= 500; i++) {
+                const t = (i / 500) * Math.PI * 2;
+                const p = heartPoint(t, scale);
+
+                const x = 600 + p.x * 67;
+                const y = 550 - p.y * 67;
+
+                if (i === 0) {
+                    path.moveTo(x, y);
+                } else {
+                    path.lineTo(x, y);
                 }
-
-                path.closePath();
-
-                return path;
             }
 
-            const outerPath = makePath(1);
-            const innerPath = makePath(0.56);
+            path.closePath();
 
-            ctx.clearRect(0, 0, 1200, 1100);
+            return path;
+        }
 
-            ctx.save();
+        const outerPath = makePath(1);
 
-            ctx.clip(outerPath);
+        // Entire heart is filled with words.
+        // There is no inner hole.
 
-            // WHITE TYPOGRAPHY
-            ctx.textBaseline = "middle";
-            ctx.font = "bold 25px Arial";
+        function insideHeart(x, y) {
+            return shapeCtx.isPointInPath(
+                outerPath,
+                x,
+                y
+            );
+        }
 
-            ctx.fillStyle = "#ffffff";
-            ctx.shadowColor = "#ffffff";
-            ctx.shadowBlur = 0;
+        // =====================================
+        // FRONT AND BACK WORDS
+        // =====================================
 
-            let wordIndex = 0;
+        let wordIndex = 0;
 
-            for (let y = 80; y < 1050; y += 33) {
-                let x = 5;
+        for (let y = 80; y < 1050; y += 43) {
+            for (let x = 45; x < 1160; x += 145) {
 
-                while (x < 1195) {
+                if (!insideHeart(x, y)) continue;
+
+                const word =
+                    loveWords[wordIndex % loveWords.length];
+
+                const worldX = (x - 600) / 80;
+                const worldY = (550 - y) / 80;
+
+                // FRONT
+                addWord(
+                    word,
+                    worldX,
+                    worldY,
+                    0.48,
+                    1.75,
+                    0.38
+                );
+
+                // BACK
+                addWord(
+                    word,
+                    worldX,
+                    worldY,
+                    -0.48,
+                    1.75,
+                    0.38,
+                    Math.PI
+                );
+
+                wordIndex++;
+            }
+        }
+
+        // =====================================
+        // OUTER SIDE SURFACE WORDS
+        // =====================================
+
+        function addSideWords() {
+            const count = 96;
+            const depthRows = 4;
+
+            for (let i = 0; i < count; i++) {
+                const t = (i / count) * Math.PI * 2;
+
+                const p = heartPoint(t, 1);
+                const next = heartPoint(t + 0.01, 1);
+
+                const x = p.x * 0.84;
+                const y = p.y * 0.84;
+
+                const tangent = new THREE.Vector3(
+                    next.x - p.x,
+                    next.y - p.y,
+                    0
+                ).normalize();
+
+                const radial = new THREE.Vector3(
+                    p.x,
+                    p.y,
+                    0
+                ).normalize();
+
+                const normal = new THREE.Vector3()
+                    .crossVectors(tangent, new THREE.Vector3(0, 0, 1))
+                    .normalize();
+
+                if (normal.dot(radial) < 0) {
+                    tangent.negate();
+                    normal.negate();
+                }
+
+                const basis = new THREE.Matrix4();
+
+                basis.makeBasis(
+                    tangent,
+                    new THREE.Vector3(0, 0, 1),
+                    normal
+                );
+
+                const quaternion = new THREE.Quaternion()
+                    .setFromRotationMatrix(basis);
+
+                for (let row = 0; row < depthRows; row++) {
                     const word =
                         loveWords[wordIndex % loveWords.length];
 
-                    ctx.font = "bold 25px Arial";
-                    ctx.fillText(word, x, y);
+                    const mesh = addWord(
+                        word,
+                        x,
+                        y,
+                        -0.36 + row * 0.24,
+                        1.55,
+                        0.28
+                    );
 
-                    const width =
-                        ctx.measureText(word).width;
-
-                    x += width + 16;
+                    mesh.quaternion.copy(quaternion);
 
                     wordIndex++;
                 }
             }
-
-            // HOLLOW CENTER
-            ctx.globalCompositeOperation = "destination-out";
-
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = "#000000";
-
-            ctx.fill(innerPath);
-
-            ctx.restore();
-
-            // =================================
-            // TE AMO ANA
-            // =================================
-
-            ctx.save();
-
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-
-            ctx.font = "bold 75px Arial";
-
-            ctx.shadowColor = "#ffffff";
-            ctx.shadowBlur = 0;
-
-            ctx.fillStyle = "#ffffff";
-
-            ctx.fillText(
-                "TE AMO ANA",
-                centerX,
-                centerY
-            );
-
-            ctx.restore();
-
-            return canvas;
         }
 
-        // =====================================
-        // TEXTURE
-        // =====================================
-
-        const heartCanvas = createHeartCanvas();
-
-        const heartTexture = new THREE.CanvasTexture(
-            heartCanvas
-        );
-
-        heartTexture.colorSpace = THREE.SRGBColorSpace;
-
-        heartTexture.anisotropy =
-            renderer.capabilities.getMaxAnisotropy();
+        addSideWords();
 
         // =====================================
-        // 3D HEART GROUP
-        // =====================================
-
-        const heart = new THREE.Group();
-
-        scene.add(heart);
-
-        const heartWidth = 15;
-        const heartHeight = 13.75;
-        const depth = 0.85;
-
-        // FRONT
-        const frontGeometry = new THREE.PlaneGeometry(
-            heartWidth,
-            heartHeight
-        );
-
-        const frontMaterial = new THREE.MeshBasicMaterial({
-            map: heartTexture,
-            transparent: true,
-            side: THREE.DoubleSide,
-            depthWrite: false
-        });
-
-        const front = new THREE.Mesh(
-            frontGeometry,
-            frontMaterial
-        );
-
-        front.position.z = depth / 2 + 0.01;
-
-        heart.add(front);
-
-        // BACK
-        const back = new THREE.Mesh(
-            frontGeometry,
-            frontMaterial
-        );
-
-        back.position.z = -depth / 2 - 0.01;
-
-        back.rotation.y = Math.PI;
-
-        heart.add(back);
-
-        // =====================================
-        // LIGHTS - NO PINK LIGHT
-        // =====================================
-
-        scene.add(
-            new THREE.AmbientLight(0xffffff, 1)
-        );
-
-        // =====================================
-        // BACKGROUND STARS
+        // STARS
         // =====================================
 
         const starPositions = [];
@@ -338,6 +391,28 @@ async function startProject() {
         scene.add(stars);
 
         // =====================================
+        // TE AMO ANA - TOP RIGHT CORNER
+        // =====================================
+
+        const loveLabel = document.createElement("div");
+
+        loveLabel.textContent = "TE AMO ANA";
+
+        loveLabel.style.position = "fixed";
+        loveLabel.style.top = "20px";
+        loveLabel.style.right = "25px";
+        loveLabel.style.zIndex = "1000";
+        loveLabel.style.color = "#ffffff";
+        loveLabel.style.fontSize = "clamp(16px, 3vw, 24px)";
+        loveLabel.style.fontWeight = "bold";
+        loveLabel.style.fontFamily = "Arial, sans-serif";
+        loveLabel.style.letterSpacing = "2px";
+        loveLabel.style.textShadow = "none";
+        loveLabel.style.pointerEvents = "none";
+
+        document.body.appendChild(loveLabel);
+
+        // =====================================
         // ROTATION BUTTON
         // =====================================
 
@@ -347,16 +422,18 @@ async function startProject() {
             "rotate-button"
         );
 
-        button.addEventListener("click", () => {
-            rotating = !rotating;
+        if (button) {
+            button.addEventListener("click", () => {
+                rotating = !rotating;
 
-            button.textContent = rotating
-                ? "Pause Rotation"
-                : "Start Rotation";
-        });
+                button.textContent = rotating
+                    ? "Pause Rotation"
+                    : "Start Rotation";
+            });
+        }
 
         // =====================================
-        // TOUCH AND MOUSE CONTROL
+        // TOUCH AND MOUSE
         // =====================================
 
         let dragging = false;
@@ -453,18 +530,12 @@ async function startProject() {
 
         animate();
 
-        // =====================================
-        // FINISH
-        // =====================================
-
         loading.style.display = "none";
 
-        console.log("3D TYPOGRAPHY HEART READY");
+        console.log("TYPOGRAPHY HEART READY");
 
     } catch (error) {
         console.error("Heart Error:", error);
-
-        loading.classList.add("error");
 
         loading.textContent =
             "The heart could not load. Please refresh the page.";
