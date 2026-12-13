@@ -1,287 +1,469 @@
 
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+async function startProject() {
+    const loading = document.getElementById("loading");
+    const container = document.getElementById("heart-container");
 
-// 110 LANGUAGES OF LOVE
-const loveWords = [
-    "I LOVE YOU", "SENİ SEVİYORUM", "JE T'AIME",
-    "TE AMO", "ICH LIEBE DICH", "TI AMO",
-    "EU TE AMO", "Я ТЕБЯ ЛЮБЛЮ", "愛してる",
-    "사랑해", "我爱你", "我愛你",
-    "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
-    "আমি তোমাকে ভালোবাসি", "நான் உன்னை காதலிக்கிறேன்",
-    "நான் உன்னை நேசிக்கிறேன்", "நான் உன்னை காதலிக்கிறேன்",
-    "ผมรักคุณ", "ฉันรักคุณ", "Mahal kita",
-    "Aku cinta kamu", "Saya cinta kamu", "Te iubesc",
-    "Kocham cię", "Miluji tě", "Ľúbim ťa",
-    "Szeretlek", "Ljubim te", "Volim te",
-    "Я кохаю тебе", "Я цябе кахаю", "Обичам те",
-    "Σ' αγαπώ", "Te iubesc", "Ik hou van jou",
-    "Jeg elsker dig", "Jeg elsker deg", "Jag älskar dig",
-    "Rakastan sinua", "Ég elska þig", "Ek is lief vir jou",
-    "Ma armastan sind", "Es tevi mīlu", "Aš tave myliu",
-    "Maite zaitut", "Ti tengu caru", "T'estimo",
-    "Eu te amo", "Te quiero", "T'estimo molt",
-    "Aloha wau iā ʻoe", "Aroha ahau ki a koe",
-    "Ou te alofa ia te oe", "A hụrụ m gị n'anya",
-    "Mo nifẹ rẹ", "Ngiyakuthanda", "Ke a go rata",
-    "Ndagukunda", "Nakupenda", "Ninakupenda",
-    "Waan ku jeclahay", "እወድሃለሁ", "እወድሻለሁ",
-    "Naku penda", "Mwen renmen ou", "Mi amas vin",
-    "Ik hou van jou", "M'encanta tu", "Te dua",
-    "Ana behibak", "Ana behibek", "Ami tomake bhalobashi",
-    "Main tumse mohabbat karta hoon", "Nenu ninnu premistunnanu",
-    "Naan unnai kaadhalikkiren", "Enikku ninne ishtamanu",
-    "Naan unnai nesikkiren", "Tora dust daram",
-    "Man tu-ra doost daram", "Mujhe tumse pyar hai",
-    "Ma timilai maya garchu", "Ma tapailai maya garchu",
-    "Kuv hlub koj", "Chan rak khun", "Phom rak khun",
-    "Kuv hlub koj", "Tôi yêu bạn", "Anh yêu em",
-    "Em yêu anh", "Aku tresna karo kowe", "Mahal kita",
-    "Gihigugma tika", "Palangga ta ka", "Ay-ayaten ka",
-    "Hu guaiya di", "Wa ku munta", "Mi ta stimabo",
-    "Te quiero mucho", "Amo-te", "Eu amo-te",
-    "Mən səni sevirəm", "Seni süýýärin", "Мен сені сүйемін",
-    "Мен сени сүйөм", "Мин сине яратам", "Мин һине яратам",
-    "Mən səni çox sevirəm", "Ես քեզ սիրում եմ",
-    "მიყვარხარ", "მე შენ მიყვარხარ", "Volim te puno",
-    "Ljubim te", "Obicham te", "Miluji tě",
-    "Te iubesc mult", "Jeg elsker deg høyt", "I love you forever"
-];
+    try {
+        const THREE = await import(
+            "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        );
 
-// SCENE
-const container = document.getElementById("heart-container");
+        // 110 LANGUAGES OF LOVE
+        const loveWords = [
+            "I LOVE YOU", "SENİ SEVİYORUM", "JE T'AIME",
+            "TE AMO", "ICH LIEBE DICH", "TI AMO",
+            "EU TE AMO", "Я ТЕБЯ ЛЮБЛЮ", "愛してる",
+            "사랑해", "我爱你", "我愛你",
+            "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
+            "আমি তোমাকে ভালোবাসি", "நான் உன்னை காதலிக்கிறேன்",
+            "ฉันรักคุณ", "ผมรักคุณ", "Mahal kita",
+            "Aku cinta kamu", "Saya cinta kamu", "Te iubesc",
+            "Kocham cię", "Miluji tě", "Ľúbim ťa",
+            "Szeretlek", "Ljubim te", "Volim te",
+            "Я кохаю тебе", "Я цябе кахаю", "Обичам те",
+            "Σ' αγαπώ", "Ik hou van jou", "Jeg elsker dig",
+            "Jeg elsker deg", "Jag älskar dig", "Rakastan sinua",
+            "Ég elska þig", "Ek is lief vir jou",
+            "Ma armastan sind", "Es tevi mīlu",
+            "Aš tave myliu", "Maite zaitut", "T'estimo",
+            "Aroha ahau ki a koe", "Ou te alofa ia te oe",
+            "Mo nifẹ rẹ", "Ngiyakuthanda", "Ke a go rata",
+            "Ndagukunda", "Nakupenda", "Ninakupenda",
+            "Waan ku jeclahay", "እወድሃለሁ",
+            "Mwen renmen ou", "Mi amas vin",
+            "Amo-te", "Mən səni sevirəm",
+            "Мен сені сүйемін", "Ես քեզ սիրում եմ",
+            "მიყვარხარ", "Tôi yêu bạn", "Anh yêu em",
+            "Em yêu anh", "ฉันรักเธอ", "Kuv hlub koj",
+            "Main tumse pyar karta hoon",
+            "Main tumse pyar karti hoon",
+            "Nenu ninnu premistunnanu",
+            "Naan unnai kaadhalikkiren",
+            "Enikku ninne ishtamanu",
+            "Ma timilai maya garchu",
+            "Tora dust daram", "Man tu-ra doost daram",
+            "Mujhe tumse pyar hai",
+            "Gihigugma tika", "Palangga ta ka",
+            "Ay-ayaten ka", "Te quiero",
+            "Te quiero mucho", "Eu amo-te",
+            "Volim te puno", "Te dua",
+            "Ana behibak", "Ana behibek",
+            "Ami tomake bhalobashi",
+            "Naan unnai nesikkiren",
+            "Mahal na mahal kita",
+            "S'agapó", "Ti amo tanto",
+            "Je t'adore", "Ich hab dich lieb",
+            "Ik hou van jou", "Kocham cię bardzo",
+            "Miluji tě moc", "Ljubim te puno",
+            "Te iubesc mult", "Aš tave myliu",
+            "Inħobbok", "Inħobbok ħafna",
+            "Mi amas vin", "Te dua shumë",
+            "T'estimo molt", "Ya tebya lyublyu",
+            "Seni çok seviyorum", "I love you forever",
+            "You are my love", "Forever yours",
+            "My heart is yours", "Only you",
+            "Endless love", "My one and only",
+            "Love you always", "You are special",
+            "You mean everything to me", "My forever"
+        ];
 
-const scene = new THREE.Scene();
+        // SCENE
+        const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(
-    45,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    1000
-);
+        const camera = new THREE.PerspectiveCamera(
+            45,
+            container.clientWidth / container.clientHeight,
+            0.1,
+            1000
+        );
 
-camera.position.z = 24;
+        const getCameraDistance = () => {
+            return container.clientWidth < 700 ? 34 : 25;
+        };
 
-const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true
-});
+        camera.position.set(0, 0, getCameraDistance());
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.setClearColor(0x000000, 0);
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: "default"
+        });
 
-container.appendChild(renderer.domElement);
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, 1.5)
+        );
 
-// HEART GROUP
-const heart = new THREE.Group();
-scene.add(heart);
+        renderer.setSize(
+            container.clientWidth,
+            container.clientHeight
+        );
 
-// HEART SHAPE
-function heartPoint(t, scale) {
-    const x = 16 * Math.pow(Math.sin(t), 3);
-    const y =
-        13 * Math.cos(t) -
-        5 * Math.cos(2 * t) -
-        2 * Math.cos(3 * t) -
-        Math.cos(4 * t);
+        renderer.setClearColor(0x000000, 0);
+        renderer.domElement.style.display = "block";
+        renderer.domElement.style.touchAction = "none";
 
-    return new THREE.Vector3(
-        x * scale * 0.42,
-        y * scale * 0.42,
-        0
-    );
-}
+        container.appendChild(renderer.domElement);
 
-// CREATE TEXT TEXTURE
-function createTextTexture(text) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 128;
+        // HEART GROUP
+        const heart = new THREE.Group();
+        scene.add(heart);
 
-    const ctx = canvas.getContext("2d");
+        // HEART MATHEMATICAL SHAPE
+        function heartPoint(t, scale = 1) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
 
-    ctx.clearRect(0, 0, 512, 128);
+            const y =
+                13 * Math.cos(t) -
+                5 * Math.cos(2 * t) -
+                2 * Math.cos(3 * t) -
+                Math.cos(4 * t);
 
-    ctx.font = "bold 48px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+            return new THREE.Vector3(
+                x * 0.42 * scale,
+                y * 0.42 * scale,
+                0
+            );
+        }
 
-    ctx.shadowColor = "#ff1493";
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = "#ffb6dc";
+        // CREATE TEXTURE
+        function createTextTexture(text) {
+            const canvas = document.createElement("canvas");
 
-    ctx.fillText(text, 256, 64);
+            canvas.width = 512;
+            canvas.height = 128;
 
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
+            const ctx = canvas.getContext("2d");
 
-    return texture;
-}
+            ctx.clearRect(0, 0, 512, 128);
 
-// ADD LOVE WORDS TO HEART
-loveWords.forEach((word, index) => {
+            let fontSize = 48;
 
-    const t = (index / loveWords.length) * Math.PI * 2;
+            do {
+                ctx.font = `bold ${fontSize}px Arial`;
+                fontSize -= 2;
+            } while (
+                ctx.measureText(text).width > 470 &&
+                fontSize > 16
+            );
 
-    const ring = [0.76, 0.88, 1.0][index % 3];
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
 
-    const position = heartPoint(t, ring);
+            ctx.shadowColor = "#ff1493";
+            ctx.shadowBlur = 22;
 
-    const texture = createTextTexture(word);
+            ctx.fillStyle = "#ffb6dc";
 
-    const material = new THREE.MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        side: THREE.DoubleSide,
-        depthWrite: false
-    });
+            ctx.fillText(text, 256, 64);
 
-    const geometry = new THREE.PlaneGeometry(1.35, 0.34);
+            const texture = new THREE.CanvasTexture(canvas);
 
-    // FRONT SURFACE
-    const frontText = new THREE.Mesh(geometry, material);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.needsUpdate = true;
 
-    frontText.position.set(
-        position.x,
-        position.y,
-        0.65
-    );
+            return texture;
+        }
 
-    heart.add(frontText);
+        // HEART TEXT MATERIAL
+        const textGeometry = new THREE.PlaneGeometry(0.85, 0.22);
 
-    // BACK SURFACE
-    const backMaterial = material.clone();
+        // ADD TEXT AROUND HEART OUTLINE
+        loveWords.forEach((word, index) => {
 
-    const backText = new THREE.Mesh(
-        geometry.clone(),
-        backMaterial
-    );
+            const t =
+                (index / loveWords.length) *
+                Math.PI * 2;
 
-    backText.position.set(
-        position.x,
-        position.y,
-        -0.65
-    );
+            const position = heartPoint(t, 1);
 
-    backText.rotation.y = Math.PI;
+            // Calculate direction of heart curve
+            const next = heartPoint(t + 0.001, 1);
 
-    heart.add(backText);
-});
+            const tangent = Math.atan2(
+                next.y - position.y,
+                next.x - position.x
+            );
 
-// GLOWING HEART LIGHT
-const pointLight = new THREE.PointLight(
-    0xff1493,
-    3,
-    40
-);
+            const texture = createTextTexture(word);
 
-pointLight.position.set(0, 0, 8);
-scene.add(pointLight);
+            const material = new THREE.MeshBasicMaterial({
+                map: texture,
+                transparent: true,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
 
-// STARS
-const starGeometry = new THREE.BufferGeometry();
-const starPositions = [];
+            // FRONT TEXT
+            const frontText = new THREE.Mesh(
+                textGeometry,
+                material
+            );
 
-for (let i = 0; i < 500; i++) {
-    starPositions.push(
-        (Math.random() - 0.5) * 60,
-        (Math.random() - 0.5) * 60,
-        (Math.random() - 0.5) * 30
-    );
-}
+            frontText.position.set(
+                position.x,
+                position.y,
+                0.85
+            );
 
-starGeometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(starPositions, 3)
-);
+            frontText.rotation.z = tangent;
 
-const starMaterial = new THREE.PointsMaterial({
-    color: 0xffb6dc,
-    size: 0.07
-});
+            heart.add(frontText);
 
-const stars = new THREE.Points(
-    starGeometry,
-    starMaterial
-);
+            // BACK TEXT
+            const backText = new THREE.Mesh(
+                textGeometry,
+                material.clone()
+            );
 
-scene.add(stars);
+            backText.position.set(
+                position.x,
+                position.y,
+                -0.85
+            );
 
-// ROTATION
-let rotating = true;
+            backText.rotation.y = Math.PI;
+            backText.rotation.z = tangent;
 
-const button = document.getElementById("rotate-button");
+            heart.add(backText);
+        });
 
-button.addEventListener("click", () => {
-    rotating = !rotating;
+        // 3D HEART SIDE OUTLINE
+        const points = [];
 
-    button.textContent = rotating
-        ? "Pause Rotation"
-        : "Start Rotation";
-});
+        for (let i = 0; i <= 300; i++) {
+            const t = (i / 300) * Math.PI * 2;
+            points.push(heartPoint(t, 1));
+        }
 
-// TOUCH AND MOUSE CONTROL
-let dragging = false;
-let previousX = 0;
-let previousY = 0;
+        const curve = new THREE.CatmullRomCurve3(
+            points,
+            true
+        );
 
-renderer.domElement.addEventListener("pointerdown", (event) => {
-    dragging = true;
-    previousX = event.clientX;
-    previousY = event.clientY;
-    renderer.domElement.setPointerCapture(event.pointerId);
-});
+        const sideMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff1493
+        });
 
-renderer.domElement.addEventListener("pointermove", (event) => {
-    if (!dragging) return;
+        // Front and back outlines
+        [0.85, -0.85].forEach(z => {
 
-    const dx = event.clientX - previousX;
-    const dy = event.clientY - previousY;
+            const sidePoints = points.map(point =>
+                new THREE.Vector3(point.x, point.y, z)
+            );
 
-    heart.rotation.y += dx * 0.008;
-    heart.rotation.x += dy * 0.008;
+            const sideCurve = new THREE.CatmullRomCurve3(
+                sidePoints,
+                true
+            );
 
-    previousX = event.clientX;
-    previousY = event.clientY;
-});
+            const geometry = new THREE.TubeGeometry(
+                sideCurve,
+                300,
+                0.035,
+                6,
+                true
+            );
 
-renderer.domElement.addEventListener("pointerup", () => {
-    dragging = false;
-});
+            heart.add(
+                new THREE.Mesh(geometry, sideMaterial)
+            );
+        });
 
-renderer.domElement.addEventListener("pointercancel", () => {
-    dragging = false;
-});
+        // CONNECT FRONT AND BACK
+        for (let i = 0; i < 300; i += 3) {
 
-// RESPONSIVE SCREEN
-window.addEventListener("resize", () => {
+            const p = heartPoint(
+                (i / 300) * Math.PI * 2
+            );
 
-    camera.aspect =
-        container.clientWidth / container.clientHeight;
+            const geometry = new THREE.BufferGeometry()
+                .setFromPoints([
+                    new THREE.Vector3(p.x, p.y, -0.85),
+                    new THREE.Vector3(p.x, p.y, 0.85)
+                ]);
 
-    camera.updateProjectionMatrix();
+            heart.add(
+                new THREE.Line(
+                    geometry,
+                    new THREE.LineBasicMaterial({
+                        color: 0xff69b4,
+                        transparent: true,
+                        opacity: 0.65
+                    })
+                )
+            );
+        }
 
-    renderer.setSize(
-        container.clientWidth,
-        container.clientHeight
-    );
-});
+        // LIGHT
+        const light = new THREE.PointLight(
+            0xff1493,
+            4,
+            50
+        );
 
-// ANIMATION
-function animate() {
-    requestAnimationFrame(animate);
+        light.position.set(0, 0, 10);
+        scene.add(light);
 
-    if (rotating && !dragging) {
-        heart.rotation.y += 0.003;
+        scene.add(
+            new THREE.AmbientLight(0xffffff, 0.7)
+        );
+
+        // STARS
+        const starPositions = [];
+
+        for (let i = 0; i < 600; i++) {
+            starPositions.push(
+                (Math.random() - 0.5) * 60,
+                (Math.random() - 0.5) * 60,
+                (Math.random() - 0.5) * 35
+            );
+        }
+
+        const starGeometry = new THREE.BufferGeometry();
+
+        starGeometry.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(
+                starPositions,
+                3
+            )
+        );
+
+        const starMaterial = new THREE.PointsMaterial({
+            color: 0xffb6dc,
+            size: 0.08,
+            transparent: true
+        });
+
+        const stars = new THREE.Points(
+            starGeometry,
+            starMaterial
+        );
+
+        scene.add(stars);
+
+        // ROTATION CONTROL
+        let rotating = true;
+
+        const button = document.getElementById(
+            "rotate-button"
+        );
+
+        button.addEventListener("click", () => {
+
+            rotating = !rotating;
+
+            button.textContent = rotating
+                ? "Pause Rotation"
+                : "Start Rotation";
+        });
+
+        // TOUCH AND MOUSE CONTROL
+        let dragging = false;
+        let previousX = 0;
+        let previousY = 0;
+
+        renderer.domElement.addEventListener(
+            "pointerdown",
+            event => {
+
+                dragging = true;
+
+                previousX = event.clientX;
+                previousY = event.clientY;
+
+                renderer.domElement.setPointerCapture(
+                    event.pointerId
+                );
+            }
+        );
+
+        renderer.domElement.addEventListener(
+            "pointermove",
+            event => {
+
+                if (!dragging) return;
+
+                const dx = event.clientX - previousX;
+                const dy = event.clientY - previousY;
+
+                heart.rotation.y += dx * 0.008;
+                heart.rotation.x += dy * 0.008;
+
+                previousX = event.clientX;
+                previousY = event.clientY;
+            }
+        );
+
+        function stopDragging() {
+            dragging = false;
+        }
+
+        renderer.domElement.addEventListener(
+            "pointerup",
+            stopDragging
+        );
+
+        renderer.domElement.addEventListener(
+            "pointercancel",
+            stopDragging
+        );
+
+        // RESPONSIVE RESIZE
+        const resizeObserver = new ResizeObserver(() => {
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            if (!width || !height) return;
+
+            camera.aspect = width / height;
+            camera.position.z = getCameraDistance();
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(width, height);
+        });
+
+        resizeObserver.observe(container);
+
+        // ANIMATION
+        let animationId;
+
+        function animate() {
+
+            animationId = requestAnimationFrame(animate);
+
+            if (rotating && !dragging) {
+                heart.rotation.y += 0.003;
+            }
+
+            stars.rotation.y += 0.0002;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // REMOVE LOADING SCREEN
+        loading.style.display = "none";
+
+        // CLEANUP WHEN PAGE IS CLOSED
+        window.addEventListener("pagehide", () => {
+            cancelAnimationFrame(animationId);
+            resizeObserver.disconnect();
+            renderer.dispose();
+        });
+
+    } catch (error) {
+
+        console.error("Project error:", error);
+
+        loading.classList.add("error");
+
+        loading.textContent =
+            "The 3D heart could not load. Please check your internet connection and refresh the page.";
     }
-
-    stars.rotation.y += 0.0002;
-
-    renderer.render(scene, camera);
 }
 
-animate();
-
-// FINISH LOADING
-document.getElementById("loading").style.display = "none";
+startProject();
