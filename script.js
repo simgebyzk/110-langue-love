@@ -8,10 +8,13 @@ async function startProject() {
             "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
         );
 
-        // LOVE WORDS
+        // =====================================
+        // 110 LANGUAGES OF LOVE
+        // =====================================
+
         const loveWords = [
-            "I LOVE YOU", "SENİ SEVİYORUM", "JE T'AIME",
-            "TE AMO", "ICH LIEBE DICH", "TI AMO",
+            "SENİ SEVİYORUM", "I LOVE YOU", "TE AMO",
+            "JE T'AIME", "ICH LIEBE DICH", "TI AMO",
             "EU TE AMO", "Я ТЕБЯ ЛЮБЛЮ", "愛してる",
             "사랑해", "我爱你", "我愛你", "أحبك",
             "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
@@ -60,24 +63,23 @@ async function startProject() {
             "Je t'aime beaucoup", "Ti voglio bene",
             "Te amo mucho", "Ich liebe dich sehr",
             "愛してます", "사랑해요",
-            "我愛你", "我爱你",
-            "Nakupenda sana", "Ngiyakuthanda kakhulu",
-            "Miluji tě", "Ljubim te"
+            "Nakupenda sana", "Ngiyakuthanda kakhulu"
         ];
 
+        // =====================================
         // SCENE
+        // =====================================
+
         const scene = new THREE.Scene();
 
         const camera = new THREE.PerspectiveCamera(
-            45,
+            40,
             container.clientWidth / container.clientHeight,
             0.1,
             1000
         );
 
-        const mobile = container.clientWidth < 700;
-
-        camera.position.set(0, 0, mobile ? 17 : 19);
+        camera.position.set(0, 0, 20);
 
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
@@ -99,227 +101,298 @@ async function startProject() {
 
         container.appendChild(renderer.domElement);
 
-        // HEART GROUP
-        const heart = new THREE.Group();
-        scene.add(heart);
+        // =====================================
+        // HEART SHAPE
+        // =====================================
 
-        // HEART MATHEMATICAL SHAPE
         function heartPoint(t, scale = 1) {
-            const x = 16 * Math.pow(Math.sin(t), 3);
-
-            const y =
-                13 * Math.cos(t) -
-                5 * Math.cos(2 * t) -
-                2 * Math.cos(3 * t) -
-                Math.cos(4 * t);
-
             return {
-                x: x * 0.42 * scale,
-                y: y * 0.42 * scale
+                x: 16 * Math.pow(Math.sin(t), 3) * 0.42 * scale,
+
+                y: (
+                    13 * Math.cos(t)
+                    - 5 * Math.cos(2 * t)
+                    - 2 * Math.cos(3 * t)
+                    - Math.cos(4 * t)
+                ) * 0.42 * scale
             };
         }
 
-        // CREATE HEART POLYGONS
-        function createHeartPolygon(scale) {
-            const polygon = [];
+        // =====================================
+        // CANVAS TYPOGRAPHY HEART
+        // =====================================
 
-            for (let i = 0; i < 500; i++) {
-                const point = heartPoint(
-                    (i / 500) * Math.PI * 2,
-                    scale
-                );
-
-                polygon.push(point);
-            }
-
-            return polygon;
-        }
-
-        const outerHeart = createHeartPolygon(1);
-        const innerHeart = createHeartPolygon(0.60);
-
-        // CHECK IF POINT IS INSIDE HEART
-        function insidePolygon(x, y, polygon) {
-            let inside = false;
-
-            for (
-                let i = 0, j = polygon.length - 1;
-                i < polygon.length;
-                j = i++
-            ) {
-                const a = polygon[i];
-                const b = polygon[j];
-
-                const intersect =
-                    ((a.y > y) !== (b.y > y)) &&
-                    (x <
-                        ((b.x - a.x) * (y - a.y)) /
-                        (b.y - a.y) + a.x);
-
-                if (intersect) {
-                    inside = !inside;
-                }
-            }
-
-            return inside;
-        }
-
-        // CREATE TEXT TEXTURE
-        function createTextTexture(text) {
+        function createHeartCanvas() {
             const canvas = document.createElement("canvas");
 
-            canvas.width = 512;
-            canvas.height = 128;
+            canvas.width = 1200;
+            canvas.height = 1100;
 
             const ctx = canvas.getContext("2d");
 
-            ctx.clearRect(0, 0, 512, 128);
+            const centerX = 600;
+            const centerY = 550;
+            const scale = 67;
 
-            let fontSize = 62;
+            function makePath(size) {
+                const path = new Path2D();
 
-            do {
-                ctx.font = `bold ${fontSize}px Arial`;
-                fontSize -= 2;
-            } while (
-                ctx.measureText(text).width > 480 &&
-                fontSize > 17
-            );
+                for (let i = 0; i <= 500; i++) {
+                    const t = (i / 500) * Math.PI * 2;
 
-            ctx.font = `bold ${Math.max(fontSize, 17)}px Arial`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
+                    const p = heartPoint(t, size);
 
-            ctx.shadowColor = "#ff1493";
-            ctx.shadowBlur = 18;
+                    const x = centerX + p.x * scale;
+                    const y = centerY - p.y * scale;
 
-            ctx.fillStyle = "#ffb6dc";
+                    if (i === 0) {
+                        path.moveTo(x, y);
+                    } else {
+                        path.lineTo(x, y);
+                    }
+                }
 
-            ctx.fillText(text, 256, 64);
+                path.closePath();
 
-            const texture = new THREE.CanvasTexture(canvas);
-
-            texture.colorSpace = THREE.SRGBColorSpace;
-
-            return texture;
-        }
-
-        // TEXT GEOMETRY
-        const textWidth = 2.40;
-        const textHeight = 0.48;
-
-        const textGeometry = new THREE.PlaneGeometry(
-            textWidth,
-            textHeight
-        );
-
-        // TEXT MATERIAL CACHE
-        const textureCache = new Map();
-
-        function getMaterial(word) {
-            if (!textureCache.has(word)) {
-                const texture = createTextTexture(word);
-
-                const material = new THREE.MeshBasicMaterial({
-                    map: texture,
-                    transparent: true,
-                    side: THREE.DoubleSide,
-                    depthWrite: false
-                });
-
-                textureCache.set(word, material);
+                return path;
             }
 
-            return textureCache.get(word);
-        }
+            const outerPath = makePath(1);
+            const innerPath = makePath(0.56);
 
-        // FILL HEART WITH WORDS
-        let wordIndex = 0;
+            // TRANSPARENT BACKGROUND
+            ctx.clearRect(0, 0, 1200, 1100);
 
-        const xStep = 2.45;
-        const yStep = 0.52;
+            // CLIP TO HEART SHAPE
+            ctx.save();
 
-        for (let y = -5.3; y <= 5.3; y += yStep) {
+            ctx.clip(outerPath);
 
-            for (let x = -6.4; x <= 6.4; x += xStep) {
+            // TYPOGRAPHY STYLE
+            ctx.textBaseline = "middle";
+            ctx.font = "bold 25px Arial";
 
-                const inOuter = insidePolygon(
-                    x,
-                    y,
-                    outerHeart
-                );
+            ctx.fillStyle = "#ff9bd5";
 
-                const inInner = insidePolygon(
-                    x,
-                    y,
-                    innerHeart
-                );
+            ctx.shadowColor = "#ff1493";
+            ctx.shadowBlur = 12;
 
-                // ONLY THE HEART-SHAPED BAND
-                if (inOuter && !inInner) {
+            // FILL THE HEART WITH WORDS
+            let wordIndex = 0;
+
+            for (let y = 80; y < 1050; y += 33) {
+
+                let x = 5;
+
+                while (x < 1195) {
 
                     const word =
                         loveWords[wordIndex % loveWords.length];
 
-                    const material = getMaterial(word);
+                    ctx.font = "bold 25px Arial";
 
-                    // FRONT TEXT
-                    const frontText = new THREE.Mesh(
-                        textGeometry,
-                        material
-                    );
+                    ctx.fillText(word, x, y);
 
-                    frontText.position.set(
-                        x,
-                        y,
-                        0.7
-                    );
+                    const width =
+                        ctx.measureText(word).width;
 
-                    heart.add(frontText);
-
-                    // BACK TEXT
-                    const backText = new THREE.Mesh(
-                        textGeometry,
-                        material
-                    );
-
-                    backText.position.set(
-                        x,
-                        y,
-                        -0.7
-                    );
-
-                    backText.rotation.y = Math.PI;
-
-                    heart.add(backText);
+                    x += width + 16;
 
                     wordIndex++;
                 }
             }
+
+            // REMOVE CENTER TO CREATE HOLLOW HEART
+            ctx.globalCompositeOperation = "destination-out";
+
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#000000";
+
+            ctx.fill(innerPath);
+
+            ctx.restore();
+
+            // =================================
+            // CENTER MESSAGE: TE AMO ANA
+            // =================================
+
+            ctx.save();
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.font = "bold 75px Arial";
+
+            ctx.shadowColor = "#ff1493";
+            ctx.shadowBlur = 30;
+
+            ctx.fillStyle = "#ffb6dc";
+
+            ctx.fillText(
+                "TE AMO ANA",
+                centerX,
+                centerY
+            );
+
+            ctx.restore();
+
+            return canvas;
         }
 
-        // SOFT PINK GLOW
-        const glow = new THREE.PointLight(
-            0xff1493,
-            3,
-            40
+        // =====================================
+        // TEXTURE
+        // =====================================
+
+        const heartCanvas = createHeartCanvas();
+
+        const heartTexture = new THREE.CanvasTexture(
+            heartCanvas
         );
 
-        glow.position.set(0, 0, 8);
+        heartTexture.colorSpace = THREE.SRGBColorSpace;
+        heartTexture.anisotropy =
+            renderer.capabilities.getMaxAnisotropy();
 
-        scene.add(glow);
+        // =====================================
+        // 3D HEART GROUP
+        // =====================================
+
+        const heart = new THREE.Group();
+
+        scene.add(heart);
+
+        const heartWidth = 15;
+        const heartHeight = 13.75;
+        const depth = 0.85;
+
+        // FRONT SURFACE
+        const frontGeometry = new THREE.PlaneGeometry(
+            heartWidth,
+            heartHeight
+        );
+
+        const frontMaterial = new THREE.MeshBasicMaterial({
+            map: heartTexture,
+            transparent: true,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+
+        const front = new THREE.Mesh(
+            frontGeometry,
+            frontMaterial
+        );
+
+        front.position.z = depth / 2 + 0.01;
+
+        heart.add(front);
+
+        // BACK SURFACE
+        const back = new THREE.Mesh(
+            frontGeometry,
+            frontMaterial
+        );
+
+        back.position.z = -depth / 2 - 0.01;
+
+        back.rotation.y = Math.PI;
+
+        heart.add(back);
+
+        // =====================================
+        // 3D HEART BODY
+        // =====================================
+
+        function createShape(scale, reverse = false) {
+            const shape = new THREE.Shape();
+
+            const count = 500;
+
+            for (let i = 0; i <= count; i++) {
+
+                const t = (
+                    (reverse ? -i : i) / count
+                ) * Math.PI * 2;
+
+                const p = heartPoint(t, scale);
+
+                if (i === 0) {
+                    shape.moveTo(p.x, p.y);
+                } else {
+                    shape.lineTo(p.x, p.y);
+                }
+            }
+
+            shape.closePath();
+
+            return shape;
+        }
+
+        const bodyShape = createShape(1);
+
+        const holeShape = createShape(0.56, true);
+
+        bodyShape.holes.push(holeShape);
+
+        const bodyGeometry = new THREE.ExtrudeGeometry(
+            bodyShape,
+            {
+                depth: depth,
+                bevelEnabled: true,
+                bevelSegments: 2,
+                bevelSize: 0.035,
+                bevelThickness: 0.035,
+                curveSegments: 80
+            }
+        );
+
+        const bodyMaterial = new THREE.MeshBasicMaterial({
+            color: 0x9b145c,
+            transparent: true,
+            opacity: 0.35,
+            side: THREE.DoubleSide
+        });
+
+        const body = new THREE.Mesh(
+            bodyGeometry,
+            bodyMaterial
+        );
+
+        body.position.z = -depth / 2;
+
+        heart.add(body);
+
+        // =====================================
+        // LIGHTS
+        // =====================================
 
         scene.add(
-            new THREE.AmbientLight(0xffffff, 0.8)
+            new THREE.AmbientLight(0xffffff, 1)
         );
 
+        const pinkLight = new THREE.PointLight(
+            0xff1493,
+            5,
+            50
+        );
+
+        pinkLight.position.set(0, 3, 8);
+
+        scene.add(pinkLight);
+
+        // =====================================
         // STARS
+        // =====================================
+
         const starPositions = [];
 
         for (let i = 0; i < 500; i++) {
+
             starPositions.push(
-                (Math.random() - 0.5) * 55,
+                (Math.random() - 0.5) * 60,
                 (Math.random() - 0.5) * 45,
-                (Math.random() - 0.5) * 30
+                (Math.random() - 0.5) * 35
             );
         }
 
@@ -345,7 +418,10 @@ async function startProject() {
 
         scene.add(stars);
 
+        // =====================================
         // ROTATION BUTTON
+        // =====================================
+
         let rotating = true;
 
         const button = document.getElementById(
@@ -361,7 +437,10 @@ async function startProject() {
                 : "Start Rotation";
         });
 
+        // =====================================
         // TOUCH AND MOUSE CONTROL
+        // =====================================
+
         let dragging = false;
 
         let previousX = 0;
@@ -413,8 +492,12 @@ async function startProject() {
             stopDragging
         );
 
+        // =====================================
         // RESPONSIVE SCREEN
+        // =====================================
+
         function resize() {
+
             const width = container.clientWidth;
             const height = container.clientHeight;
 
@@ -423,7 +506,7 @@ async function startProject() {
             camera.aspect = width / height;
 
             camera.position.z =
-                width < 700 ? 27 : 22;
+                width < 700 ? 21 : 19;
 
             camera.updateProjectionMatrix();
 
@@ -433,15 +516,22 @@ async function startProject() {
         window.addEventListener("resize", resize);
 
         if (window.ResizeObserver) {
+
             const observer = new ResizeObserver(resize);
+
             observer.observe(container);
         }
 
+        // =====================================
         // ANIMATION
+        // =====================================
+
         function animate() {
+
             requestAnimationFrame(animate);
 
             if (rotating && !dragging) {
+
                 heart.rotation.y += 0.003;
             }
 
@@ -452,23 +542,25 @@ async function startProject() {
 
         animate();
 
-        // REMOVE LOADING SCREEN
+        // =====================================
+        // FINISH
+        // =====================================
+
         loading.style.display = "none";
 
-        console.log(
-            "Heart created! Text count:",
-            wordIndex
-        );
+        console.log("3D TYPOGRAPHY HEART READY");
 
     } catch (error) {
 
-        console.error("3D Heart Error:", error);
+        console.error("Heart Error:", error);
 
         loading.classList.add("error");
 
         loading.textContent =
-            "Heart could not load. Please refresh the page and check your internet connection.";
+            "The heart could not load. Please refresh the page.";
     }
 }
 
 startProject();
+
+        
