@@ -9,7 +9,7 @@ async function startProject() {
         );
 
         // =====================================
-        // 110 LANGUAGES OF LOVE
+        // LOVE WORDS
         // =====================================
 
         const loveWords = [
@@ -119,7 +119,7 @@ async function startProject() {
         }
 
         // =====================================
-        // CANVAS TYPOGRAPHY HEART
+        // HEART CANVAS
         // =====================================
 
         function createHeartCanvas() {
@@ -160,37 +160,30 @@ async function startProject() {
             const outerPath = makePath(1);
             const innerPath = makePath(0.56);
 
-            // TRANSPARENT BACKGROUND
             ctx.clearRect(0, 0, 1200, 1100);
 
-            // CLIP TO HEART SHAPE
             ctx.save();
 
             ctx.clip(outerPath);
 
-            // TYPOGRAPHY STYLE
+            // WHITE TYPOGRAPHY
             ctx.textBaseline = "middle";
             ctx.font = "bold 25px Arial";
 
-            ctx.fillStyle = "#ff9bd5";
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "#ffffff";
+            ctx.shadowBlur = 0;
 
-            ctx.shadowColor = "#ff1493";
-            ctx.shadowBlur = 12;
-
-            // FILL THE HEART WITH WORDS
             let wordIndex = 0;
 
             for (let y = 80; y < 1050; y += 33) {
-
                 let x = 5;
 
                 while (x < 1195) {
-
                     const word =
                         loveWords[wordIndex % loveWords.length];
 
                     ctx.font = "bold 25px Arial";
-
                     ctx.fillText(word, x, y);
 
                     const width =
@@ -202,11 +195,10 @@ async function startProject() {
                 }
             }
 
-            // REMOVE CENTER TO CREATE HOLLOW HEART
+            // HOLLOW CENTER
             ctx.globalCompositeOperation = "destination-out";
 
             ctx.shadowBlur = 0;
-
             ctx.fillStyle = "#000000";
 
             ctx.fill(innerPath);
@@ -214,7 +206,7 @@ async function startProject() {
             ctx.restore();
 
             // =================================
-            // CENTER MESSAGE: TE AMO ANA
+            // TE AMO ANA
             // =================================
 
             ctx.save();
@@ -224,10 +216,10 @@ async function startProject() {
 
             ctx.font = "bold 75px Arial";
 
-            ctx.shadowColor = "#ff1493";
-            ctx.shadowBlur = 30;
+            ctx.shadowColor = "#ffffff";
+            ctx.shadowBlur = 0;
 
-            ctx.fillStyle = "#ffb6dc";
+            ctx.fillStyle = "#ffffff";
 
             ctx.fillText(
                 "TE AMO ANA",
@@ -251,6 +243,7 @@ async function startProject() {
         );
 
         heartTexture.colorSpace = THREE.SRGBColorSpace;
+
         heartTexture.anisotropy =
             renderer.capabilities.getMaxAnisotropy();
 
@@ -266,7 +259,7 @@ async function startProject() {
         const heartHeight = 13.75;
         const depth = 0.85;
 
-        // FRONT SURFACE
+        // FRONT
         const frontGeometry = new THREE.PlaneGeometry(
             heartWidth,
             heartHeight
@@ -288,7 +281,7 @@ async function startProject() {
 
         heart.add(front);
 
-        // BACK SURFACE
+        // BACK
         const back = new THREE.Mesh(
             frontGeometry,
             frontMaterial
@@ -310,7 +303,6 @@ async function startProject() {
             const count = 500;
 
             for (let i = 0; i <= count; i++) {
-
                 const t = (
                     (reverse ? -i : i) / count
                 ) * Math.PI * 2;
@@ -330,7 +322,6 @@ async function startProject() {
         }
 
         const bodyShape = createShape(1);
-
         const holeShape = createShape(0.56, true);
 
         bodyShape.holes.push(holeShape);
@@ -347,10 +338,11 @@ async function startProject() {
             }
         );
 
+        // WHITE, VERY SUBTLE BODY
         const bodyMaterial = new THREE.MeshBasicMaterial({
-            color: 0x9b145c,
+            color: 0xffffff,
             transparent: true,
-            opacity: 0.35,
+            opacity: 0.12,
             side: THREE.DoubleSide
         });
 
@@ -364,31 +356,20 @@ async function startProject() {
         heart.add(body);
 
         // =====================================
-        // LIGHTS
+        // LIGHTS - NO PINK LIGHT
         // =====================================
 
         scene.add(
             new THREE.AmbientLight(0xffffff, 1)
         );
 
-        const pinkLight = new THREE.PointLight(
-            0xff1493,
-            5,
-            50
-        );
-
-        pinkLight.position.set(0, 3, 8);
-
-        scene.add(pinkLight);
-
         // =====================================
-        // STARS
+        // BACKGROUND STARS
         // =====================================
 
         const starPositions = [];
 
         for (let i = 0; i < 500; i++) {
-
             starPositions.push(
                 (Math.random() - 0.5) * 60,
                 (Math.random() - 0.5) * 45,
@@ -407,7 +388,7 @@ async function startProject() {
         );
 
         const starMaterial = new THREE.PointsMaterial({
-            color: 0xffb6dc,
+            color: 0xffffff,
             size: 0.07
         });
 
@@ -429,7 +410,6 @@ async function startProject() {
         );
 
         button.addEventListener("click", () => {
-
             rotating = !rotating;
 
             button.textContent = rotating
@@ -449,7 +429,6 @@ async function startProject() {
         renderer.domElement.addEventListener(
             "pointerdown",
             event => {
-
                 dragging = true;
 
                 previousX = event.clientX;
@@ -464,7 +443,6 @@ async function startProject() {
         renderer.domElement.addEventListener(
             "pointermove",
             event => {
-
                 if (!dragging) return;
 
                 const dx = event.clientX - previousX;
@@ -497,7 +475,6 @@ async function startProject() {
         // =====================================
 
         function resize() {
-
             const width = container.clientWidth;
             const height = container.clientHeight;
 
@@ -516,9 +493,7 @@ async function startProject() {
         window.addEventListener("resize", resize);
 
         if (window.ResizeObserver) {
-
             const observer = new ResizeObserver(resize);
-
             observer.observe(container);
         }
 
@@ -527,11 +502,9 @@ async function startProject() {
         // =====================================
 
         function animate() {
-
             requestAnimationFrame(animate);
 
             if (rotating && !dragging) {
-
                 heart.rotation.y += 0.003;
             }
 
@@ -551,7 +524,6 @@ async function startProject() {
         console.log("3D TYPOGRAPHY HEART READY");
 
     } catch (error) {
-
         console.error("Heart Error:", error);
 
         loading.classList.add("error");
@@ -562,5 +534,3 @@ async function startProject() {
 }
 
 startProject();
-
-        
