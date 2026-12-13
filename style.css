@@ -127,3 +127,41 @@ button:active {
     color: #ffb6dc;
     line-height: 1.7;
 }
+
+/* PEMBE RENKLERİ KALDIR - YILDIZLARI KORU */
+
+body {
+  background: #000000;
+  color: #ffffff;
+}
+
+h1,
+.subtitle,
+#loading {
+  color: #ffffff;
+}
+
+button,
+.controls button {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+  box-shadow: none;
+}
+
+button:hover,
+.controls button:hover {
+  background: #dddddd;
+  color: #000000;
+  box-shadow: none;
+}
+
+/* Yıldızlı arka planı koru */
+#stars {
+  display: block;
+}
+
+/* Pembe parıltıları kaldır */
+* {
+  text-shadow: none;
+}
