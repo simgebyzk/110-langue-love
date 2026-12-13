@@ -294,68 +294,6 @@ async function startProject() {
         heart.add(back);
 
         // =====================================
-        // 3D HEART BODY
-        // =====================================
-
-        function createShape(scale, reverse = false) {
-            const shape = new THREE.Shape();
-
-            const count = 500;
-
-            for (let i = 0; i <= count; i++) {
-                const t = (
-                    (reverse ? -i : i) / count
-                ) * Math.PI * 2;
-
-                const p = heartPoint(t, scale);
-
-                if (i === 0) {
-                    shape.moveTo(p.x, p.y);
-                } else {
-                    shape.lineTo(p.x, p.y);
-                }
-            }
-
-            shape.closePath();
-
-            return shape;
-        }
-
-        const bodyShape = createShape(1);
-        const holeShape = createShape(0.56, true);
-
-        bodyShape.holes.push(holeShape);
-
-        const bodyGeometry = new THREE.ExtrudeGeometry(
-            bodyShape,
-            {
-                depth: depth,
-                bevelEnabled: true,
-                bevelSegments: 2,
-                bevelSize: 0.035,
-                bevelThickness: 0.035,
-                curveSegments: 80
-            }
-        );
-
-        // WHITE, VERY SUBTLE BODY
-        const bodyMaterial = new THREE.MeshBasicMaterial({
-            color: 0xffffff,
-            transparent: true,
-            opacity: 0.12,
-            side: THREE.DoubleSide
-        });
-
-        const body = new THREE.Mesh(
-            bodyGeometry,
-            bodyMaterial
-        );
-
-        body.position.z = -depth / 2;
-
-        heart.add(body);
-
-        // =====================================
         // LIGHTS - NO PINK LIGHT
         // =====================================
 
