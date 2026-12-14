@@ -3,57 +3,55 @@ async function startProject() {
     const loading = document.getElementById("loading");
     const container = document.getElementById("heart-container");
 
-    if (!container) {
-        throw new Error('HTML içinde id="heart-container" bulunamadı.');
-    }
-
     try {
+        if (!container) {
+            throw new Error('heart-container bulunamadı.');
+        }
+
         const THREE = await import(
             "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
         );
 
-        const words = [
-            "TE AMO", "I LOVE YOU", "JE T'AIME", "ICH LIEBE DICH",
-            "TI AMO", "EU TE AMO", "Я ТЕБЯ ЛЮБЛЮ", "愛してる",
-            "사랑해", "我爱你", "أحبك", "SENİ SEVİYORUM",
-            "ANA TE AMO", "ILY", "MAHAL KITA", "KOCHAM CIĘ",
-            "VOLIM TE", "MILEY TY", "NAKUPENDA", "ANI OHEV OTACH",
-            "OBICHAM TE", "TË DUA", "SARANGHAE", "TE QUIERO",
-            "MOHABAT KARTI HOON", "YA LYUBLYU TEBYA",
-            "MINÄ RAKASTAN SINUA", "IK HOU VAN JOU",
-            "MI AMOR", "MON AMOUR", "AMORE MIO",
-            "TE QUIERO MUCHO", "LOVE YOU", "ICH MAG DICH",
-            "S'AGAPO", "ES TEVI MĪLU", "AŠ TAVE MYLIU",
-            "TI AMO TANTO", "EU AMO VOCÊ", "ANA",
-            "T'ESTIMO", "SARANG", "LUBIM TE",
-            "NDO KU PENDA", "YA HABIBI", "TE ADORO"
-        ];
-
+        // Ekran alanı
         container.innerHTML = "";
         container.style.width = "100%";
-        container.style.height = "500px";
+        container.style.height = "min(75vh, 650px)";
+        container.style.minHeight = "430px";
         container.style.position = "relative";
+        container.style.overflow = "hidden";
+        container.style.touchAction = "none";
 
         const scene = new THREE.Scene();
 
-        const camera = new THREE.PerspectiveCamera(
-            40, 1, 0.1, 1000
-        );
+        const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+        camera.position.set(0, 0, 25);
 
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
             alpha: true
         });
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setClearColor(0x000000, 0);
         container.appendChild(renderer.domElement);
 
-        const heart = new THREE.Group();
-        scene.add(heart);
-
         const pink = "#ff69b4";
 
+        const words = [
+            "TE AMO", "I LOVE YOU", "JE T'AIME",
+            "ICH LIEBE DICH", "TI AMO", "EU TE AMO",
+            "SENİ SEVİYORUM", "TE QUIERO", "愛してる",
+            "사랑해", "我爱你", "Я ТЕБЯ ЛЮБЛЮ",
+            "أحبك", "MAHAL KITA", "KOCHAM CIĘ",
+            "VOLIM TE", "NAKUPENDA", "TË DUA",
+            "MINÄ RAKASTAN SINUA", "IK HOU VAN JOU",
+            "OBICHAM TE", "S'AGAPO", "T'ESTIMO",
+            "AŠ TAVE MYLIU", "LUBIM TE", "ANA",
+            "AMORE MIO", "MON AMOUR", "MI AMOR",
+            "TE ADORO", "LOVE YOU", "SARANGHAE"
+        ];
+
+        // Kalp şekli
         function heartPoint(t) {
             return {
                 x: 16 * Math.pow(Math.sin(t), 3) / 2.5,
@@ -66,50 +64,47 @@ async function startProject() {
             };
         }
 
-        function makeHeartTexture() {
+        // Yazılardan oluşan ön ve arka kalp yüzeyi
+        function createHeartTexture() {
             const canvas = document.createElement("canvas");
-            canvas.width = 2400;
-            canvas.height = 2200;
+            canvas.width = 1800;
+            canvas.height = 1600;
 
             const ctx = canvas.getContext("2d");
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const centerX = 1200;
-            const centerY = 1050;
-            const scale = 150;
-
             const path = new Path2D();
 
             for (let i = 0; i <= 500; i++) {
                 const p = heartPoint(i / 500 * Math.PI * 2);
-                const x = centerX + p.x * scale;
-                const y = centerY - p.y * scale;
+                const x = 900 + p.x * 105;
+                const y = 760 - p.y * 105;
 
                 if (i === 0) path.moveTo(x, y);
                 else path.lineTo(x, y);
             }
 
             path.closePath();
+
             ctx.save();
             ctx.clip(path);
 
-            ctx.fillStyle = "#ff69b4";
-            ctx.font = "bold 42px Arial";
+            ctx.fillStyle = pink;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
+            ctx.font = "bold 37px Arial";
 
             let row = 0;
 
-            for (let y = 80; y < 2150; y += 58) {
-                for (let x = 20; x < 2400; x += 250) {
-                    const offset = row % 2 ? 120 : 0;
-
+            for (let y = 25; y < 1600; y += 43) {
+                for (let x = 15; x < 1800; x += 190) {
                     const word = words[
-                        Math.floor(Math.random() * words.length)
+                        (row * 11 + Math.floor(x / 190)) % words.length
                     ];
 
-                    ctx.fillText(word, x + offset, y);
+                    ctx.fillText(
+                        word,
+                        x + (row % 2) * 90,
+                        y
+                    );
                 }
                 row++;
             }
@@ -121,109 +116,131 @@ async function startProject() {
             return texture;
         }
 
-        const frontTexture = makeHeartTexture();
+        // Gerçek kalp silüeti
+        const shape = new THREE.Shape();
 
-        const frontMaterial = new THREE.MeshBasicMaterial({
-            map: frontTexture,
+        for (let i = 0; i <= 500; i++) {
+            const p = heartPoint(i / 500 * Math.PI * 2);
+
+            if (i === 0) shape.moveTo(p.x, p.y);
+            else shape.lineTo(p.x, p.y);
+        }
+
+        shape.closePath();
+
+        // Kalın 3D kalp geometrisi
+        const depth = 2.8;
+
+        const geometry = new THREE.ExtrudeGeometry(shape, {
+            depth: depth,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            steps: 1,
+            bevelSize: 0.12,
+            bevelThickness: 0.12,
+            curveSegments: 32
+        });
+
+        geometry.center();
+
+        const heart = new THREE.Group();
+        scene.add(heart);
+
+        const textureFront = createHeartTexture();
+        const textureBack = createHeartTexture();
+
+        const faceMaterial = new THREE.MeshBasicMaterial({
+            map: textureFront,
             transparent: true,
             side: THREE.DoubleSide
         });
 
-        const front = new THREE.Mesh(
-            new THREE.PlaneGeometry(13.2, 12),
-            frontMaterial
-        );
+        const sideMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff69b4,
+            side: THREE.DoubleSide
+        });
 
-        heart.add(front);
+        // ExtrudeGeometry: ön, arka ve yan yüzeyler
+        const materials = [sideMaterial, faceMaterial];
 
-        const back = new THREE.Mesh(
-            new THREE.PlaneGeometry(13.2, 12),
-            new THREE.MeshBasicMaterial({
-                map: makeHeartTexture(),
-                transparent: true,
-                side: THREE.DoubleSide
-            })
-        );
+        const solidHeart = new THREE.Mesh(geometry, materials);
+        heart.add(solidHeart);
 
-        back.position.z = -1.85;
-        heart.add(back);
+        // Ön ve arka yazı yüzeyleri
+        function addTextFace(texture, z, rotationY) {
+            const face = new THREE.Mesh(
+                new THREE.PlaneGeometry(13.2, 12),
+                new THREE.MeshBasicMaterial({
+                    map: texture,
+                    transparent: true,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                })
+            );
 
-        // Yan yüzeyleri yazılarla doldur.
+            face.position.z = z;
+            face.rotation.y = rotationY;
+            heart.add(face);
+        }
+
+        addTextFace(textureFront, 1.48, 0);
+        addTextFace(textureBack, -1.48, Math.PI);
+
+        // Yan yüzeylerde yazılar
         const sideCanvas = document.createElement("canvas");
         sideCanvas.width = 512;
         sideCanvas.height = 128;
 
         const sideCtx = sideCanvas.getContext("2d");
+        sideCtx.clearRect(0, 0, 512, 128);
         sideCtx.fillStyle = pink;
-        sideCtx.font = "bold 54px Arial";
+        sideCtx.font = "bold 48px Arial";
         sideCtx.textAlign = "center";
         sideCtx.textBaseline = "middle";
-        sideCtx.fillText("I LOVE YOU • TE AMO", 256, 64);
+        sideCtx.fillText("TE AMO • I LOVE YOU", 256, 64);
 
         const sideTexture = new THREE.CanvasTexture(sideCanvas);
-        const sideMaterial = new THREE.MeshBasicMaterial({
+        const textMaterial = new THREE.MeshBasicMaterial({
             map: sideTexture,
             transparent: true,
             side: THREE.DoubleSide
         });
 
-        const sideGeometry = new THREE.PlaneGeometry(1.1, 0.32);
-
         for (let i = 0; i < 180; i++) {
             const t = i / 180 * Math.PI * 2;
             const p = heartPoint(t);
 
-            const side = new THREE.Mesh(sideGeometry, sideMaterial);
-
-            side.position.set(p.x, p.y, -0.32);
-            side.rotation.z = Math.atan2(
-                Math.cos(t), Math.sin(t)
+            const sideText = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.1, 0.28),
+                textMaterial
             );
 
-            heart.add(side);
-        }
-
-        // Kalbin derinliğini artır.
-        // Kalbin kalınlığını artır.
-
-        for (let z = -1.8; z <= 0; z += 0.08) {
-    const layer = new THREE.Mesh(
-        new THREE.PlaneGeometry(13.2, 12),
-        new THREE.MeshBasicMaterial({
-            map: makeHeartTexture(),
-            transparent: true,
-            opacity: 0.9,
-            side: THREE.DoubleSide
-        })
-    );
-
-    layer.position.z = z;
-    heart.add(layer);
-}            const layer = new THREE.Mesh(
-                new THREE.PlaneGeometry(13.2, 12),
-                new THREE.MeshBasicMaterial({
-                    map: makeHeartTexture(),
-                    transparent: true,
-                    opacity: 0.8,
-                    side: THREE.DoubleSide
-                })
+            sideText.position.set(
+                p.x,
+                p.y,
+                0
             );
 
-            layer.position.z = z;
-            heart.add(layer);
+            sideText.rotation.z = Math.atan2(
+                Math.cos(t),
+                Math.sin(t)
+            );
+
+            heart.add(sideText);
         }
 
-        // Beyaz yıldızlar.
-        const starGeometry = new THREE.BufferGeometry();
+        // Beyaz yıldızlar
         const starPositions = [];
 
-        for (let i = 0; i < 500; i++) {
+        for (let i = 0; i < 450; i++) {
             starPositions.push(
                 (Math.random() - 0.5) * 45,
                 (Math.random() - 0.5) * 35,
-                -5 - Math.random() * 15
+                -8 - Math.random() * 15
             );
         }
+
+        const starGeometry = new THREE.BufferGeometry();
 
         starGeometry.setAttribute(
             "position",
@@ -234,71 +251,72 @@ async function startProject() {
             starGeometry,
             new THREE.PointsMaterial({
                 color: 0xffffff,
-                size: 0.045
+                size: 0.055
             })
         );
 
         scene.add(stars);
 
-        // Sabit TE AMO ANA yazısı.
+        // Sabit TE AMO ANA
         const title = document.createElement("div");
         title.textContent = "TE AMO ANA";
 
         Object.assign(title.style, {
             position: "absolute",
-            top: "15px",
+            top: "16px",
             right: "18px",
             color: pink,
-            fontSize: "clamp(20px, 4vw, 34px)",
+            fontSize: "clamp(21px, 4vw, 35px)",
             fontWeight: "bold",
-            fontFamily: "Arial, sans-serif",
-            zIndex: "10",
+            fontFamily: "Arial",
             textShadow: "0 0 12px #ff69b4",
+            zIndex: "10",
             pointerEvents: "none"
         });
 
         container.appendChild(title);
 
+        // Parmağı sürükleyerek döndürme
         let dragging = false;
         let previousX = 0;
         let previousY = 0;
-        let rotationSpeed = 0.003;
 
-        container.addEventListener("pointerdown", (e) => {
+        container.addEventListener("pointerdown", (event) => {
             dragging = true;
-            previousX = e.clientX;
-            previousY = e.clientY;
-            container.setPointerCapture(e.pointerId);
+            previousX = event.clientX;
+            previousY = event.clientY;
+            container.setPointerCapture(event.pointerId);
         });
 
-        container.addEventListener("pointermove", (e) => {
+        container.addEventListener("pointermove", (event) => {
             if (!dragging) return;
 
-            heart.rotation.y += (e.clientX - previousX) * 0.008;
-            heart.rotation.x += (e.clientY - previousY) * 0.008;
+            heart.rotation.y += (event.clientX - previousX) * 0.008;
+            heart.rotation.x += (event.clientY - previousY) * 0.008;
 
-            previousX = e.clientX;
-            previousY = e.clientY;
+            previousX = event.clientX;
+            previousY = event.clientY;
         });
 
-        container.addEventListener("pointerup", () => {
+        function stopDragging() {
             dragging = false;
-        });
+        }
 
-        container.addEventListener("pointercancel", () => {
-            dragging = false;
-        });
+        container.addEventListener("pointerup", stopDragging);
+        container.addEventListener("pointercancel", stopDragging);
 
+        // Ekran boyutuna uyum
         function resize() {
             const width = container.clientWidth || window.innerWidth;
             const height = container.clientHeight || 500;
             const aspect = width / height;
 
             renderer.setSize(width, height);
+
             camera.aspect = aspect;
             camera.position.z =
-                aspect < 0.8 ? 29 :
-                aspect < 1.2 ? 23 : 19;
+                aspect < 0.8 ? 28 :
+                aspect < 1.2 ? 24 : 21;
 
             camera.lookAt(0, 0, 0);
             camera.updateProjectionMatrix();
@@ -307,11 +325,12 @@ async function startProject() {
         window.addEventListener("resize", resize);
         resize();
 
+        // Animasyon
         function animate() {
             requestAnimationFrame(animate);
 
             if (!dragging) {
-                heart.rotation.y += rotationSpeed;
+                heart.rotation.y += 0.004;
             }
 
             renderer.render(scene, camera);
@@ -322,11 +341,11 @@ async function startProject() {
         if (loading) loading.style.display = "none";
 
     } catch (error) {
-        console.error("Kalp oluşturulamadı:", error);
+        console.error(error);
 
         if (loading) {
             loading.textContent =
-                "Bir hata oluştu. Sayfayı yenileyip tekrar deneyin.";
+                "Kalp yüklenemedi: " + error.message;
         }
     }
 }
