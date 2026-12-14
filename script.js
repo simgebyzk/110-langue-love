@@ -145,7 +145,7 @@ async function startProject() {
             })
         );
 
-        back.position.z = -0.65;
+        back.position.z = -1.85;
         heart.add(back);
 
         // Yan yüzeyleri yazılarla doldur.
@@ -184,8 +184,22 @@ async function startProject() {
         }
 
         // Kalbin derinliğini artır.
-        for (let z = -0.55; z <= 0; z += 0.11) {
-            const layer = new THREE.Mesh(
+        // Kalbin kalınlığını artır.
+
+        for (let z = -1.8; z <= 0; z += 0.08) {
+    const layer = new THREE.Mesh(
+        new THREE.PlaneGeometry(13.2, 12),
+        new THREE.MeshBasicMaterial({
+            map: makeHeartTexture(),
+            transparent: true,
+            opacity: 0.9,
+            side: THREE.DoubleSide
+        })
+    );
+
+    layer.position.z = z;
+    heart.add(layer);
+}            const layer = new THREE.Mesh(
                 new THREE.PlaneGeometry(13.2, 12),
                 new THREE.MeshBasicMaterial({
                     map: makeHeartTexture(),
