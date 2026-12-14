@@ -123,8 +123,8 @@ async function startProject() {
 
             let wordIndex = reverse ? 7 : 0;
 
-            const fontSize = 38;
-            const rowGap = 43;
+            const fontSize = 46;
+            const rowGap = 52;
 
             ctx.font = `bold ${fontSize}px Arial`;
 
@@ -215,7 +215,7 @@ async function startProject() {
             const ctx = canvas.getContext("2d");
 
             ctx.clearRect(0, 0, 512, 128);
-            ctx.font = "bold 58px Arial";
+            ctx.font = "bold 68px Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillStyle = "#ff69b4";
