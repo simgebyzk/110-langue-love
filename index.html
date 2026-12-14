@@ -1,48 +1,326 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Words of Love ❤️</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
-    >
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    <meta name="theme-color" content="#08030c">
+body {
+  background: #030205;
+  overflow: hidden;
+  color: white;
+  font-family: monospace;
+}
 
-    <title>110 Languages of Love ❤️</title>
+canvas {
+  display: block;
+}
 
-    <link rel="stylesheet" href="style.css">
+.info {
+  position: fixed;
+  bottom: 25px;
+  left: 20px;
+  color: #d5b4db;
+  z-index: 5;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.info h2 {
+  font-size: 19px;
+  letter-spacing: 3px;
+  color: #f5d8ff;
+}
+
+</style>
 </head>
 
 <body>
 
-    <div id="loading">
-        Preparing something special for you...
-    </div>
+<div class="info">
+  <h2>WORDS OF LOVE</h2>
+  114 Languages · 384 Phrases<br>
+  One heart, one feeling ❤️
+</div>
 
-    <div id="stars"></div>
+<script type="module">
 
-    <main>
+import * as THREE from
+'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-        <h1>110 Languages of Love</h1>
+const scene = new THREE.Scene();
 
-        <div id="heart-container"></div>
+scene.background = new THREE.Color(0x030205);
 
-        <p class="subtitle">
-            One heart, 110 languages, infinite love.
-        </p>
+const camera = new THREE.PerspectiveCamera(
+  40,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
 
-        <div class="controls">
-            <button id="rotate-button">
-                Pause Rotation
-            </button>
-        </div>
+camera.position.z = 22;
 
-    </main>
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
 
-    <script type="module" src="script.js"></script>
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+const pinkLight = new THREE.PointLight(0xff55dd, 90);
+pinkLight.position.set(-5, 5, 10);
+scene.add(pinkLight);
+
+const purpleLight = new THREE.PointLight(0xaa55ff, 80);
+purpleLight.position.set(5, -5, 8);
+scene.add(purpleLight);
+
+// HEART SHAPE
+
+const shape = new THREE.Shape();
+
+shape.moveTo(0, -3);
+
+shape.bezierCurveTo(-5, 0, -7, 4, -4, 6);
+shape.bezierCurveTo(-2, 8, 0, 6, 0, 4);
+
+shape.bezierCurveTo(0, 6, 2, 8, 4, 6);
+shape.bezierCurveTo(7, 4, 5, 0, 0, -3);
+
+const geometry = new THREE.ExtrudeGeometry(shape, {
+  depth: 1.5,
+  bevelEnabled: true,
+  bevelSegments: 5,
+  steps: 2,
+  bevelSize: 0.2,
+  bevelThickness: 0.2
+});
+
+const heart = new THREE.Group();
+scene.add(heart);
+
+const material = new THREE.MeshStandardMaterial({
+  color: 0x42123f,
+  metalness: 0.6,
+  roughness: 0.35,
+  emissive: 0x330a35,
+  emissiveIntensity: 0.7
+});
+
+const heartMesh = new THREE.Mesh(geometry, material);
+heart.add(heartMesh);
+
+// LOVE WORDS
+
+const words = [
+"I love you",
+"Seni seviyorum",
+"Je t'aime",
+"Te amo",
+"Ich liebe dich",
+"Ti amo",
+"Я тебя люблю",
+"愛してる",
+"사랑해",
+"أحبك",
+"Eu te amo",
+"Ik hou van jou",
+"Kocham cię",
+"Volim te",
+"Jeg elsker deg",
+"Jag älskar dig",
+"Mi amas vin",
+"Te iubesc",
+"Szeretlek",
+"Main tumse pyaar karta hoon",
+"Nakupenda",
+"Aku cinta kamu",
+"我爱你",
+"我愛你",
+"愛してます",
+"Ég elska þig",
+"Rakastan sinua",
+"Mahal kita",
+"Habibi",
+"Mon amour",
+"Amore mio",
+"Meu amor",
+"Canım benim",
+"Forever yours",
+"My heart",
+"Love forever",
+"Ты моя любовь",
+"אני אוהב אותך",
+"Ngiyakuthanda",
+"T'estimo",
+"Aloha wau iā ʻoe"
+];
+
+function insideHeart(x, y) {
+  const a = x*x + y*y - 1;
+  return a*a*a - x*x*y*y*y <= 0;
+}
+
+function createText(text, x, y) {
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 100;
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0, 0, 512, 100);
+
+  ctx.font = "italic 35px Georgia";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.shadowColor = "#ff77dd";
+  ctx.shadowBlur = 20;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(text, 256, 50);
+
+  ctx.shadowBlur = 5;
+  ctx.fillStyle = "#e9a4ff";
+  ctx.fillText(text, 256, 50);
+
+  const texture = new THREE.CanvasTexture(canvas);
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+
+  const width = Math.min(3.5, Math.max(1.5, text.length * 0.12));
+
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, 0.65),
+    mat
+  );
+
+  plane.position.set(x, y, 1.7);
+
+  heart.add(plane);
+}
+
+// Fill heart with words
+
+let count = 0;
+
+for (let y = -2.7; y <= 1.8; y += 0.42) {
+
+  for (let x = -2.6; x <= 2.6; x += 0.65) {
+
+    const px = x / 3.1;
+    const py = y / 3.1;
+
+    if (insideHeart(px, py)) {
+
+      const word = words[count % words.length];
+
+      createText(
+        word,
+        x,
+        y,
+      );
+
+      count++;
+    }
+  }
+}
+
+// PARTICLES
+
+const particles = [];
+
+for (let i = 0; i < 350; i++) {
+
+  const particle = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 6, 6),
+    new THREE.MeshBasicMaterial({
+      color: 0xeaaaff
+    })
+  );
+
+  particle.position.set(
+    (Math.random() - 0.5) * 20,
+    (Math.random() - 0.5) * 15,
+    (Math.random() - 0.5) * 8
+  );
+
+  scene.add(particle);
+  particles.push(particle);
+}
+
+// ANIMATION
+
+let mouseX = 0;
+let mouseY = 0;
+
+window.addEventListener("mousemove", (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 0.7;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+});
+
+function animate() {
+
+  requestAnimationFrame(animate);
+
+  const t = performance.now() * 0.001;
+
+  heart.rotation.y += 0.006;
+
+  heart.rotation.y +=
+    (mouseX - heart.rotation.y) * 0.002;
+
+  heart.rotation.x =
+    Math.sin(t * 0.6) * 0.12 - mouseY;
+
+  heart.position.y = Math.sin(t) * 0.12;
+
+  pinkLight.intensity = 80 + Math.sin(t * 2) * 20;
+
+  particles.forEach((p, i) => {
+    p.position.y += Math.sin(t + i) * 0.001;
+  });
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// RESPONSIVE
+
+window.addEventListener("resize", () => {
+
+  camera.aspect =
+    window.innerWidth / window.innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+
+});
+
+</script>
 </body>
 </html>
