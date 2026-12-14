@@ -36,7 +36,6 @@ async function startProject() {
             "사랑해요", "Nakupenda sana"
         ];
 
-        // SCENE
         const scene = new THREE.Scene();
 
         const camera = new THREE.PerspectiveCamera(
@@ -67,7 +66,6 @@ async function startProject() {
         renderer.domElement.style.touchAction = "none";
         container.appendChild(renderer.domElement);
 
-        // HEART SHAPE
         function heartPoint(t, scale = 1) {
             return {
                 x: 16 * Math.pow(Math.sin(t), 3) * 0.42 * scale,
@@ -83,15 +81,11 @@ async function startProject() {
         const heart = new THREE.Group();
         scene.add(heart);
 
-        // HEART DIMENSIONS
         const HEART_WIDTH = 13.44;
         const HEART_HEIGHT = 11.0;
         const HEART_DEPTH = 0.9;
 
-        // =====================================
-        // CREATE DENSE TEXT CANVAS
-        // =====================================
-
+        // FRONT AND BACK TEXT
         function createTextSurface(reverse = false) {
             const canvas = document.createElement("canvas");
 
@@ -102,7 +96,6 @@ async function startProject() {
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // HEART CLIPPING
             const path = new Path2D();
 
             for (let i = 0; i <= 800; i++) {
@@ -124,22 +117,20 @@ async function startProject() {
             ctx.save();
             ctx.clip(path);
 
-            // DENSE WHITE WORDS
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = "#ff69b4";
             ctx.textBaseline = "middle";
             ctx.textAlign = "left";
 
             let wordIndex = reverse ? 7 : 0;
 
-            const fontSize = 21;
-            const rowGap = 23;
+            const fontSize = 28;
+            const rowGap = 30;
 
             ctx.font = `bold ${fontSize}px Arial`;
 
             for (let y = 5; y < 2200; y += rowGap) {
                 let x = -10;
 
-                // Alternating starting positions
                 if (Math.floor(y / rowGap) % 2 === 1) {
                     x = -65;
                 }
@@ -170,10 +161,6 @@ async function startProject() {
             return texture;
         }
 
-        // =====================================
-        // FRONT AND BACK
-        // =====================================
-
         const frontTexture = createTextSurface(false);
         const backTexture = createTextSurface(true);
 
@@ -202,7 +189,6 @@ async function startProject() {
         );
 
         front.position.z = HEART_DEPTH / 2;
-
         heart.add(front);
 
         const back = new THREE.Mesh(
@@ -212,13 +198,9 @@ async function startProject() {
 
         back.position.z = -HEART_DEPTH / 2;
         back.rotation.y = Math.PI;
-
         heart.add(back);
 
-        // =====================================
         // SIDE WORDS
-        // =====================================
-
         const sideCanvasCache = new Map();
 
         function sideTexture(word) {
@@ -233,10 +215,10 @@ async function startProject() {
             const ctx = canvas.getContext("2d");
 
             ctx.clearRect(0, 0, 512, 128);
-            ctx.font = "bold 37px Arial";
+            ctx.font = "bold 46px Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = "#ff69b4";
             ctx.fillText(word, 256, 64, 500);
 
             const texture = new THREE.CanvasTexture(canvas);
@@ -323,10 +305,7 @@ async function startProject() {
             }
         }
 
-        // =====================================
-        // TE AMO ANA - TOP RIGHT
-        // =====================================
-
+        // TE AMO ANA
         const loveLabel = document.createElement("div");
 
         loveLabel.textContent = "TE AMO ANA";
@@ -336,21 +315,18 @@ async function startProject() {
             top: "20px",
             right: "25px",
             zIndex: "1000",
-            color: "#ffffff",
+            color: "#ff69b4",
             fontSize: "clamp(16px, 3vw, 24px)",
             fontWeight: "bold",
             fontFamily: "Arial, sans-serif",
             letterSpacing: "2px",
-            textShadow: "none",
+            textShadow: "0 0 10px #ff69b4",
             pointerEvents: "none"
         });
 
         document.body.appendChild(loveLabel);
 
-        // =====================================
         // WHITE STARS
-        // =====================================
-
         const starPositions = [];
 
         for (let i = 0; i < 650; i++) {
@@ -380,10 +356,7 @@ async function startProject() {
 
         scene.add(stars);
 
-        // =====================================
         // ROTATION
-        // =====================================
-
         let rotating = true;
 
         const button = document.getElementById("rotate-button");
@@ -398,7 +371,6 @@ async function startProject() {
             });
         }
 
-        // TOUCH AND MOUSE
         let dragging = false;
         let previousX = 0;
         let previousY = 0;
@@ -447,10 +419,7 @@ async function startProject() {
             stopDragging
         );
 
-        // =====================================
         // RESPONSIVE
-        // =====================================
-
         function resize() {
             const width = container.clientWidth;
             const height = container.clientHeight;
@@ -472,10 +441,7 @@ async function startProject() {
             observer.observe(container);
         }
 
-        // =====================================
         // ANIMATION
-        // =====================================
-
         function animate() {
             requestAnimationFrame(animate);
 
